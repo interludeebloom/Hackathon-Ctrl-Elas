@@ -44,8 +44,8 @@ const tagColors: Record<string,{on:string;off:string;badge:string}> = {
     badge: 'bg-[#ffedd5] text-[#9a2e11]',
   },
 }
-export type Post = { id:number; name:string; role:string; kind:string; tags?:string[]; date:string; text:string; likes:number; comments:string[]; liked?:boolean; saved?:boolean; media?:{url:string;video:boolean;alt:string;captions?:string}; art?:string }
-const post = (id:number,name:string,role:string,kind:string,date:string,text:string,likes:number,comments:string[]=[],art?:string):Post => ({id,name,role,kind,date,text,likes,comments,art})
+export type Post = { id:number; name:string; role:string; kind:string; tags?:string[]; date:string; text:string; likes:number; comments:string[]; liked?:boolean; saved?:boolean; media?:{url:string;video:boolean;alt:string;captions?:string}; link?:{label:string;url:string}; art?:string }
+const post = (id:number,name:string,role:string,kind:string,date:string,text:string,likes:number,comments:string[]=[],art?:string,media?:Post['media'],link?:Post['link']):Post => ({id,name,role,kind,date,text,likes,comments,art,media,link})
 
 const iconBtn = 'inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 font-bold transition hover:bg-[var(--tint)] hover:text-[var(--rose)] aria-pressed:border-[var(--rose)] aria-pressed:bg-[var(--rose-soft)] aria-pressed:text-[var(--rose)]'
 function Icon({d,fill}:{d:string;fill?:boolean}) {
@@ -53,6 +53,31 @@ function Icon({d,fill}:{d:string;fill?:boolean}) {
 }
 
 export const seed: Post[] = [
+  post(
+    7,
+    'Camila Ferreira',
+    'Educadora digital · mulher PcD',
+    'Publicação',
+    '06/12/2026',
+    'Leitura inspiradora para começar a semana! A matéria do Ministério das Comunicações mostra como o acesso à tecnologia, à capacitação digital e à conectividade fortalece a autonomia financeira das mulheres, amplia nossas vozes e ajuda a reduzir desigualdades históricas. Quando a tecnologia é acessível, ela abre caminhos reais.',
+    27,
+    ['Larissa: Que foto linda! Capacitação acessível muda trajetórias inteiras.','Paula: Obrigada por compartilhar, vou levar essa referência para a equipe.'],
+    undefined,
+    { url:'/post-inclusao-digital.jpg', video:false, alt:'Grupo de mulheres sorrindo reunidas em uma sala de informática, acompanhando uma participante sentada em frente ao computador.' },
+    { label:'Inclusão digital de mulheres fortalece a autonomia feminina, amplia vozes e reduz desigualdades históricas · gov.br', url:'https://www.gov.br/mcom/pt-br/noticias/2026/marco/inclusao-digital-de-mulheres-fortalece-a-autonomia-feminina-amplia-vozes-e-reduz-desigualdades-historicas' }
+  ),
+  post(
+    8,
+    'Marina Costa',
+    'Desenvolvedora front-end',
+    'Projeto',
+    '05/12/2026',
+    'Montei meu vision board para os próximos meses: manter a rotina de estudos organizada, evoluir na programação, cuidar da minha fé, celebrar cada conquista com leveza e construir meu espaço com autonomia. Visualizar onde queremos chegar ajuda muito a manter o foco no dia a dia. Mais alguém aqui também faz quadro dos sonhos?',
+    34,
+    ['Bianca: Amei o código ali no topo! O meu também tem metas de carreira e descanso.','Joana: Fazer vision board me ajudou muito a celebrar as pequenas vitórias.'],
+    undefined,
+    { url:'/post-visionboard.jpg', video:false, alt:'Vision board em formato de colagem com mesa de estudos organizada, nascer do sol no mar, tela com código de programação, silhueta de casal, interior de uma igreja, mulher saltando feliz e fachada acolhedora com janela e porta de madeira.' }
+  ),
   post(1,'Larissa Monteiro','Designer de produto · mulher PcD','Projeto','04/12/2026','Atualizei meu portfólio com um guia de contraste e tipografia para pequenos negócios, pensado também para quem tem baixa visão.',14,['Joana: O guia faz toda a diferença!'],'Três estudos de marca em azul e rosa'),
   post(2,'Bianca Rocha','Analista de dados','Conquista','03/12/2026','Concluí minha primeira certificação em análise de dados. Obrigada a quem estudou comigo.',32),
   post(3,'Joana Alves','Redatora e revisora · mulher PcD','Experiência profissional','02/12/2026','Pedi que os combinados das reuniões fossem registrados por escrito e a equipe adotou para todo mundo. Foi uma experiência muito positiva.',21,['Renata: Pauta enviada antes também ajuda muito.']),
@@ -138,6 +163,7 @@ export default function Feed({active,name,photo,go}:{active:boolean;name:string;
       {shown.map(p=><article key={p.id} className={`${box} grid min-w-0 gap-3 break-words`}>
         <header className="flex flex-wrap items-center gap-3">{photo&&p.name===name?<img src={photo} alt="" className="size-12 rounded-full object-cover"/>:<span aria-hidden="true" className="grid size-12 shrink-0 place-items-center rounded-full bg-[var(--blue-soft)] font-bold text-[var(--blue)]">{initials(p.name)}</span>}<div className="min-w-0 flex-1"><h3 className="font-bold">{p.name}</h3><p className="text-[var(--muted)]">{p.role} · {p.date}</p></div><ul aria-label="Tags" className="flex flex-wrap gap-1">{(p.tags??[p.kind]).map(t=><li key={t}><button type="button" title={`Filtrar por ${t}`} onClick={()=>{setFilter(t);setMessage(`Filtrado por ${t}.`)}} className={`rounded-full px-2.5 py-0.5 text-[.75em] font-semibold transition hover:brightness-95 ${tagColors[t]?.badge??'bg-[var(--rose-soft)] text-[var(--rose)]'}`}><span aria-hidden="true" className="opacity-60">#</span>{t}</button></li>)}</ul></header>
         <p className="whitespace-pre-wrap leading-relaxed">{p.text}</p>
+        {p.link&&<a href={p.link.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-xl border border-[var(--soft)] bg-[var(--bg)] px-3.5 py-2.5 text-[.9em] font-semibold text-[var(--accent)] transition hover:bg-[var(--tint)] hover:underline"><span aria-hidden="true">↗</span><span>{p.link.label}</span></a>}
         {p.art&&<svg role="img" aria-label={p.art} viewBox="0 0 600 200" className="w-full rounded-xl bg-[var(--surface)]"><rect width="190" height="200" fill="#315f86"/><rect x="205" width="190" height="200" fill="#f1dfe6"/><rect x="410" width="190" height="200" fill="#87445f"/><circle cx="95" cy="100" r="46" fill="#dceaf4"/><path d="M255 140 300 55l45 85z" fill="#87445f"/><rect x="460" y="55" width="90" height="90" rx="26" fill="#f1dfe6"/></svg>}
         {media_(p)}
         <div className="flex flex-wrap items-center gap-2 border-t border-[var(--soft)] pt-3"><button className={iconBtn} aria-label="Curtir" title="Curtir" aria-pressed={!!p.liked} onClick={()=>update(p.id,x=>({...x,liked:!x.liked,likes:x.likes+(x.liked?-1:1)}))}><Icon d="M12 21s-7.5-4.6-9.5-9.2C1.2 8.6 3 5 6.5 5c2 0 3.5 1.1 4.5 2.6C12 6.1 13.500 5 15.500 5 19 5 20.800 8.600 19.500 11.800 19.500 11.800 12 21 12 21z" fill={!!p.liked}/><span aria-hidden="true">{p.likes}</span></button><button className={iconBtn} aria-label={`Comentar (${p.comments.length} comentários)`} title="Comentar" aria-expanded={opened===p.id} onClick={()=>{setOpened(opened===p.id?null:p.id);setComment('')}}><Icon d="M21 12a8 8 0 0 1-11.800 7L3 20.500l1.500-5.200A8 8 0 1 1 21 12z"/><span aria-hidden="true">{p.comments.length}</span></button><button className={iconBtn} aria-label="Compartilhar" title="Compartilhar" onClick={async()=>setMessage(await share(`${p.name}: ${p.text}`))}><Icon d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/></button><button className={iconBtn} aria-label="Salvar" title="Salvar" aria-pressed={!!p.saved} onClick={()=>update(p.id,x=>({...x,saved:!x.saved}))}><Icon d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z" fill={!!p.saved}/></button><button className="ml-auto min-h-11 px-2 text-[.75em] text-[var(--muted)] underline-offset-2 hover:text-[var(--text)] hover:underline" onClick={()=>setMessage('Denúncia recebida. Nossa equipe irá analisar a publicação.')}>Denunciar</button></div>
@@ -150,5 +176,5 @@ export default function Feed({active,name,photo,go}:{active:boolean;name:string;
 
 function media_(p:Post) {
   if (!p.media) return null
-  return p.media.video?<video controls aria-label={p.media.alt} src={p.media.url} className="w-full rounded-xl"><track default kind="captions" srcLang="pt-BR" label="Português" src={p.media.captions}/></video>:<img src={p.media.url} alt={p.media.alt} className="max-h-96 w-full rounded-xl object-cover"/>
+  return p.media.video?<video controls aria-label={p.media.alt} src={p.media.url} className="w-full rounded-xl"><track default kind="captions" srcLang="pt-BR" label="Português" src={p.media.captions}/></video>:<img src={p.media.url} alt={p.media.alt} className="max-h-[28rem] w-full rounded-xl object-cover"/>
 }
