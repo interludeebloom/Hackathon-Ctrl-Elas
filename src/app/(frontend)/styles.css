@@ -150,3 +150,8 @@ button:disabled { cursor: not-allowed; }
   [data-theme]:not([data-access~="still"]) .seletor-tipo { transition: transform .9s cubic-bezier(.45,.05,.2,1); }
   [data-theme]:not([data-access~="still"]) .texto-tipo { transition: color .8s; }
 }
+
+/* Ao trocar entre mulher (rosa) e empresa (azul), as cores do cadastro mudam com suavidade. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-theme]:not([data-access~="still"]) .tema-cadastro :is(button,label,span,input,a,progress) { transition: background-color .8s, color .8s, border-color .8s, transform .9s cubic-bezier(.45,.05,.2,1); }
+}
