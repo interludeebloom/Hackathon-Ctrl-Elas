@@ -44,7 +44,7 @@ export default function ProfilePage({profile:p,save,madrinhas,openChat,go}:{prof
   return <div className="mx-auto grid w-full max-w-3xl grid-cols-[minmax(0,1fr)] gap-4">
     <section aria-label="Identificação" className="overflow-hidden rounded-2xl border border-[var(--soft)] bg-[var(--surface)]">
       <div className="relative h-36 bg-[var(--blue-soft)] sm:h-48">
-        <img src="/banner-perfil.png" alt="Capa do perfil" className="size-full object-cover" />git add src/app/(frontend)/ProfilePage.tsx public/banner-perfil.png
+        <img src="/banner-perfil.png" alt="Capa do perfil" className="size-full object-cover" />
       </div>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-3 px-5 pb-6 text-center sm:px-7">
         <div className="relative flex justify-center">
