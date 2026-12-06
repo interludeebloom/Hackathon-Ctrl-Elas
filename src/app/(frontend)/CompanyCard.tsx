@@ -1,3 +1,5 @@
+import CompanyLogo from './CompanyLogo'
+import Stars from './Stars'
 import { countLabel, decimal, rating, type Company, type Seal } from './data'
 
 export function SealMark({seal}:{seal:Seal}) {
@@ -12,16 +14,14 @@ export function SealMark({seal}:{seal:Seal}) {
   </p>
 }
 
-export function Logotype({company}:{company:Company}) {
-  return <span aria-hidden="true" className="grid size-14 shrink-0 place-items-center rounded-xl bg-[var(--blue-soft)] font-bold text-[var(--blue)]">{company.initials}</span>
-}
+export function Logotype({company}:{company:Company}) { return <CompanyLogo company={company}/> }
 
 export default function CompanyCard({company,open}:{company:Company;open:(reviews?:boolean)=>void}) {
   const score = rating(company)
   return <article className="lift grid content-start gap-3 rounded-2xl border border-[var(--soft)] bg-[var(--surface)] p-6">
-    <div className="flex items-center gap-3"><Logotype company={company}/><div><h3 className="text-[1.15em] font-bold">{company.name}</h3><p className="text-[var(--muted)]">{company.sector}</p></div></div>
-    <p className="text-[var(--muted)]">{company.city}</p>
-    <p>{score!==null&&<strong>{decimal(score)} de 5 · </strong>}{countLabel(company.reviews.length)}</p>
+    <div className="flex items-center gap-4"><Logotype company={company}/><div><h3 className="text-[1.2em] font-bold leading-tight">{company.name}</h3><p className="text-[var(--muted)]">{company.sector}</p></div></div>
+    <p className="flex flex-wrap items-center gap-x-2"><Stars score={score}/>{score!==null&&<strong>{decimal(score)}</strong>}<span className="text-[var(--muted)]">{score!==null&&<span className="sr-only">de 5. </span>}{countLabel(company.reviews.length)}</span></p>
+    <ul aria-label="Características" className="flex flex-wrap gap-2 text-[.85em] font-bold">{[...new Set([company.city,company.model,`Porte ${company.size.toLowerCase()}`])].map(t=><li key={t} className="rounded-full bg-[var(--blue-soft)] px-3 py-1">{t}</li>)}</ul>
     <SealMark seal={company.seal}/>
     <div className="flex flex-wrap gap-2"><button className="min-h-11 rounded-full bg-[var(--accent)] px-5 font-bold text-[var(--on)]" aria-label={`Conhecer empresa ${company.name}`} onClick={()=>open()}>Conhecer empresa</button><button className="min-h-11 rounded-full border border-[var(--accent)] px-5 font-bold text-[var(--accent)]" aria-label={`Ver avaliações de ${company.name}`} onClick={()=>open(true)}>Ver avaliações</button></div>
   </article>
