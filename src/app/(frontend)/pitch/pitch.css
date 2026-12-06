@@ -180,3 +180,17 @@
 .pitch .notes-head select { background: #1b2636; color: #fff; border: 1px solid #52627a; border-radius: 8px; padding: 4px 8px; }
 .pitch .notes-body { display: grid; gap: 8px; max-width: 110ch; }
 .pitch .notes-foot { font-size: 14px; color: #c3cbd8; }
+
+.pitch .personas section { gap: 10px; }
+.pitch .personas ul { margin: 6px 0 0; padding-left: 1.1em; display: grid; gap: 4px; }
+.pitch .personas .role { font-size: 21px; color: var(--muted); }
+.pitch .avatar { display: grid; place-items: center; width: 72px; height: 72px; border-radius: 50%; color: #fff; font-weight: 700; font-size: 28px; }
+.pitch .avatar.rose { background: var(--rose); }
+.pitch .avatar.blue { background: var(--blue); }
+.pitch .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.pitch .stats div { display: grid; align-content: start; gap: 8px; background: var(--white); border-radius: 24px; padding: 28px; font-size: 23px; }
+.pitch .stats strong { font-size: 76px; line-height: 1; color: var(--rose); }
+.pitch .stats div:nth-child(2) strong { color: var(--blue); }
+.pitch .source { font-size: 17px; color: var(--muted); }
+.pitch .next { font-size: 24px; background: var(--blue-soft); border-radius: 16px; padding: 16px 22px; }
+.pitch .statement + .cards { margin-top: 8px; }

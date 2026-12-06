@@ -24,7 +24,7 @@ const Dado = ({ children }: { children: ReactNode }) => (
 )
 const Eyebrow = ({ children }: { children: ReactNode }) => <p className="eyebrow">{children}</p>
 
-const team = ['Amanda Weiler', 'Grazielly Sabino', 'Ana Júlia Alemar de Souza']
+const team = ['Ramyne Fernandes (líder)', 'Grazielly Sabino', 'Amanda Weiler', 'Ana Júlia Alemar']
 const slogan = (
   <>
     Seu talento merece espaço.
@@ -34,19 +34,17 @@ const slogan = (
 )
 
 const demoSteps = [
-  ['0:15', 'Cadastro e privacidade', 'Deficiência é opcional e fica oculta por padrão.'],
-  ['0:20', 'Barra de acessibilidade', 'Perfis prontos: baixa visão, dislexia, TDAH e mais.'],
-  ['0:25', 'Explorar empresas', 'Selo Good to Work e avaliações de mulheres PcD.'],
-  ['0:10', 'Oportunidades', 'Vagas que dizem quais adaptações existem.'],
-  ['0:10', 'Comunidade', 'Trocas, oficinas e histórias.'],
-  ['0:15', 'Minha madrinha', 'Apoio na empresa e fora dela, até os 90 dias.'],
+  ['0:10', 'Barra de acessibilidade', 'Temas, tamanho de letra, leitura em voz e teclado.'],
+  ['0:15', 'Empresas e selo', 'Avaliações de quem trabalhou lá. Selo vem dos feedbacks.'],
+  ['0:10', 'Oportunidades', 'Vaga de designer do Ateliê: sem pedir laudo.'],
+  ['0:20', 'Madrinhas e check-ins', 'Duas madrinhas e check-ins privados até o mês 3.'],
 ] as const
 
 const demoShots = [
-  ['/pitch/demo-inicio.png', 'Início', 'Tela inicial do Acessa Elas com o slogan e os atalhos de acessibilidade'],
+  ['/pitch/demo-inicio.png', 'Início', 'Tela inicial do Acessa Elas'],
   ['/pitch/demo-acessibilidade.png', 'Barra de acessibilidade', 'Painel de acessibilidade aberto com os perfis de acessibilidade'],
-  ['/pitch/demo-empresas.png', 'Explorar empresas', 'Lista de empresas fictícias com filtros e selo Good to Work'],
-  ['/pitch/demo-selo.png', 'Selo Good to Work', 'Página do selo com critérios, método e estados'],
+  ['/pitch/demo-empresas.png', 'Explorar empresas', 'Lista de empresas fictícias com filtros e selo'],
+  ['/pitch/demo-selo.png', 'Selo', 'Página do selo com critérios e estados'],
   ['/pitch/demo-vagas.png', 'Oportunidades', 'Lista de vagas fictícias com informações de acessibilidade'],
   ['/pitch/demo-comunidade.png', 'Comunidade', 'Feed da comunidade com publicações fictícias'],
 ] as const
@@ -63,6 +61,14 @@ function DemoFrame({ load }: { load: boolean }) {
   )
 }
 
+const Qa = ({ q, children }: { q: string; children: ReactNode }) => (
+  <div className="stack">
+    <Eyebrow>Pergunta da banca</Eyebrow>
+    <h2>{q}</h2>
+    {children}
+  </div>
+)
+
 function buildSlides(demoLoaded: boolean): Slide[] {
   return [
     {
@@ -70,10 +76,7 @@ function buildSlides(demoLoaded: boolean): Slide[] {
       title: 'Acessa Elas',
       part: 'palco',
       tone: 'blue',
-      notes: [
-        'A capa fica no telão enquanto vocês sobem. Não gaste tempo aqui: diga o nome do projeto e já entre no problema.',
-        'Desafio 2, Acessibilidade.',
-      ],
+      notes: ['A capa fica no telão enquanto vocês sobem. Não fale aqui: passe direto para a Clara.'],
       body: (
         <div className="cover">
           <img src="/logo-acessa-elas.png" alt="Logo do Acessa Elas" className="cover-logo" />
@@ -84,38 +87,74 @@ function buildSlides(demoLoaded: boolean): Slide[] {
       ),
     },
     {
-      id: 'problema',
-      title: 'Problema',
+      id: 'clara',
+      title: 'Clara e Ateliê Horizonte',
       part: 'palco',
-      time: '0:25',
+      time: '0:45',
       notes: [
-        '“Esta é a Larissa. Ela é uma persona: inventamos para representar muitas mulheres reais. Larissa é designer e tem baixa visão.”',
-        '“Ela tem talento. O que falta é informação: antes de se candidatar, não sabe se a empresa é acessível. Muitas vezes pedem diagnóstico logo na triagem. E, depois do sim, ela fica sozinha para pedir adaptação.”',
-        'Fale os dados só depois de confirmar a fonte. Sem fonte oficial, troque o número por “os dados públicos mostram que…” ou corte a frase.',
+        '“Conheça a Clara. Ela tem 32 anos, é designer e é uma mulher com deficiência. Tem formação e portfólio, mas hoje depende de indicações de conhecidos. Quando tenta vagas formais, esbarra em cadastros pouco acessíveis e no desconforto de explicar sua deficiência antes de ser avaliada pelo trabalho. Na única vez em que entrou por cota, foi contratada, mas não foi incluída: sem adaptações nem apoio, acabou saindo.”',
+        '“Do outro lado está o Ateliê Horizonte, uma agência de design que precisa cumprir a Lei de Cotas e quer diversificar o time. Mas recebe poucas candidatas, tem medo de errar na triagem e, quando contrata, não consegue reter.”',
       ],
       body: (
-        <div className="split">
-          <div className="stack">
-            <Eyebrow>O problema</Eyebrow>
-            <h2>A Larissa tem talento. Falta informação.</h2>
-            <ul className="pains">
-              <li>Não sabe, antes da vaga, se a empresa é acessível.</li>
-              <li>Pedem diagnóstico logo na triagem.</li>
-              <li>Depois do sim, fica sozinha para pedir adaptação.</li>
-            </ul>
-            <div className="dados">
-              <Dado>% de mulheres com deficiência fora da força de trabalho. Fonte pública a confirmar (ex.: IBGE).</Dado>
-              <Dado>Diferença de renda em relação a mulheres sem deficiência. Fonte a confirmar.</Dado>
+        <div className="stack">
+          <Eyebrow>O problema dos dois lados</Eyebrow>
+          <div className="cards two personas">
+            <section>
+              <div className="avatar rose">C</div>
+              <h3>Clara, 32 anos</h3>
+              <p className="role">Designer · mulher com deficiência</p>
+              <ul>
+                <li>Depende de indicações</li>
+                <li>Cadastros pouco acessíveis</li>
+                <li>Entrou por cota, não foi incluída</li>
+              </ul>
+            </section>
+            <section>
+              <div className="avatar blue">AH</div>
+              <h3>Ateliê Horizonte</h3>
+              <p className="role">Agência de design · Lei de Cotas</p>
+              <ul>
+                <li>Recebe poucas candidatas</li>
+                <li>Medo de errar na triagem</li>
+                <li>Contrata, mas não retém</li>
+              </ul>
+            </section>
+          </div>
+          <p className="small">Personas fictícias.</p>
+        </div>
+      ),
+    },
+    {
+      id: 'dados',
+      title: 'A Clara não é a única',
+      part: 'palco',
+      time: '0:20',
+      notes: [
+        '“A Clara e o Ateliê são fictícios. O cenário, infelizmente, não é.”',
+        '“89% das mulheres com deficiência dizem já ter sofrido capacitismo nas empresas. 78% não realizam trabalho remunerado, contra 50% das mulheres sem deficiência. E 80% vivem em famílias com renda de até dois salários mínimos.”',
+        '“A Lei de Cotas abre a porta, mas não garante que ninguém fique.”',
+        'ATENÇÃO: o 89% ainda está sem fonte confirmada. Se não confirmar, não fale esse número e comece pelo 78%.',
+      ],
+      body: (
+        <div className="stack">
+          <Eyebrow>A Clara não é a única</Eyebrow>
+          <div className="stats">
+            <div>
+              <strong>89%</strong>
+              <span>já sofreram capacitismo nas empresas</span>
+              <Dado>confirmar instituição e ano</Dado>
+            </div>
+            <div>
+              <strong>78%</strong>
+              <span>não têm trabalho remunerado (50% entre mulheres sem deficiência)</span>
+            </div>
+            <div>
+              <strong>80%</strong>
+              <span>vivem com renda familiar de até 2 salários mínimos</span>
             </div>
           </div>
-          <figure className="persona">
-            <img src="/foto-perfil.avif" alt="" />
-            <figcaption>
-              <strong>Larissa</strong>
-              <span>Designer · baixa visão</span>
-              <em>Persona fictícia</em>
-            </figcaption>
-          </figure>
+          <p className="lead">A Lei de Cotas abre a porta, mas não garante que ninguém fique.</p>
+          <p className="source">Fontes: Diário PcD, Radar da Inclusão (23/10/2026), para 78% e 80%; AgênciaGov (07/2024), Lei de Cotas.</p>
         </div>
       ),
     },
@@ -123,20 +162,24 @@ function buildSlides(demoLoaded: boolean): Slide[] {
       id: 'solucao',
       title: 'Solução',
       part: 'palco',
-      time: '0:15',
+      time: '0:20',
       tone: 'rose',
       notes: [
-        '“O Acessa Elas é uma rede de trabalho onde mulheres com deficiência descobrem, antes de se candidatar, como cada empresa trata quem trabalha lá. E não ficam sozinhas depois da contratação.”',
-        'Uma frase só. Respire e passe para a demo.',
+        '“Por isso criamos o Acessa Elas, uma plataforma acessível que conecta mulheres com deficiência, comunidade e empresas como o Ateliê para gerar renda, visibilidade e permanência.”',
+        '“Ela funciona antes da contratação, com perfil focado no trabalho e vagas sem pedido de diagnóstico, e depois, com madrinhas e check-ins confidenciais nos primeiros 90 dias.”',
+        '“Além disso, contamos com o apoio de uma comunidade real, para acolhimento e visibilidade de mulheres com deficiência. Vamos mostrar.”',
       ],
       body: (
-        <div className="center">
-          <Eyebrow>A solução em uma frase</Eyebrow>
+        <div className="stack">
+          <Eyebrow>A solução</Eyebrow>
           <h2 className="statement">
-            Uma rede de trabalho onde mulheres com deficiência sabem, <mark>antes de se candidatar</mark>, como cada
-            empresa trata quem trabalha lá.
+            Uma plataforma acessível que conecta mulheres com deficiência, comunidade e empresas para gerar{' '}
+            <mark>renda, visibilidade e permanência</mark>.
           </h2>
-          <p className="lead">E não ficam sozinhas depois do sim.</p>
+          <div className="cards two">
+            <section><h3>Antes da contratação</h3><p>Perfil focado no trabalho. Vagas sem pedido de diagnóstico.</p></section>
+            <section><h3>Depois da contratação</h3><p>Madrinhas e check-ins confidenciais nos primeiros 90 dias.</p></section>
+          </div>
         </div>
       ),
     },
@@ -144,18 +187,20 @@ function buildSlides(demoLoaded: boolean): Slide[] {
       id: 'demo',
       title: 'Demo',
       part: 'palco',
-      time: '1:35',
+      time: '0:55',
       notes: [
-        'Clique dentro do site para usar a demo. As setas do teclado só voltam a trocar slide quando você clicar fora do site (na faixa lateral).',
-        '1) Cadastro: mostre que deficiência é opcional e oculta. 2) Barra lateral: ative “Baixa visão” e mostre a mudança. 3) Empresas: abra uma com selo e leia uma avaliação. 4) Oportunidades: uma vaga com adaptações. 5) Comunidade: role o feed. 6) Minha madrinha: abra o chat.',
-        'Se a demo travar: vá ao slide “Demo em imagens” (na reserva) pelo seletor das notas e siga o mesmo roteiro.',
-        'Tudo o que aparece é fictício: diga isso uma vez, no começo.',
+        'Clique dentro do site para usar a demo. As setas só voltam a trocar slide depois que você clicar fora do site (na faixa lateral). Ou use “Abrir o site em outra aba”.',
+        'Acessibilidade: “Antes de tudo, a plataforma se adapta a ela: três temas visuais, tamanho de letra, leitura em voz e navegação completa pelo teclado.”',
+        'Empresas e selo: “A Clara pode ver como cada empresa parceira trata mulheres com deficiência, pelas avaliações de quem já trabalhou lá. E o selo não é autodeclarado: a empresa só recebe o selo de acordo com os feedbacks das profissionais.”',
+        'Oportunidades: “Ela encontra a vaga de designer do Ateliê Horizonte: mostra tarefas, formato e adaptações, e não pede laudo. Ela se candidata passo a passo e escolhe o que revelar.”',
+        'Madrinhas e check-ins: “Contratada, ela não fica sozinha. Tem duas madrinhas: uma interna, colega da empresa, que ajuda com as adaptações do dia a dia, e uma externa, da comunidade, para uma escuta confidencial. E na semana 1, no mês 1 e no mês 3, ela faz check-ins privados. Só ela vê as próprias respostas.”',
+        'Se a demo travar: vá ao slide “Demo em imagens” pelo seletor das notas.',
       ],
       body: (
         <div className="demo">
           <DemoFrame load={demoLoaded} />
           <aside className="demo-side">
-            <Eyebrow>Demo ao vivo · 1:35</Eyebrow>
+            <Eyebrow>Demo ao vivo · 0:55</Eyebrow>
             <ol>
               {demoSteps.map(([t, name, line]) => (
                 <li key={name}>
@@ -175,62 +220,24 @@ function buildSlides(demoLoaded: boolean): Slide[] {
     },
     {
       id: 'diferencial',
-      title: 'Diferencial',
+      title: 'Diferencial e próximos passos',
       part: 'palco',
-      time: '0:20',
+      time: '0:25',
       notes: [
-        '“Não somos mais um site de vagas. Sites de vagas mostram a vaga; o Acessa Elas mostra como a empresa trata mulheres com deficiência, contado por quem viveu.”',
-        '“O selo Good to Work não é uma nota: exige critérios, provas, análise humana, direito de contestação e vence em 12 meses.”',
-        '[VALIDAR] Se a banca perguntar “o que já existe”, citem 1 ou 2 alternativas que a equipe pesquisou de fato.',
+        '“Portais de vagas param na contratação. O Acessa Elas continua depois dela, num ciclo: os check-ins viram um resumo anônimo para a empresa, que sabe o que ajustar sem expor ninguém. E são esses feedbacks que decidem se a empresa parceira recebe e mantém o selo.”',
+        '“O próximo passo é um piloto controlado, validando a acessibilidade com mulheres com deficiência e leitores de tela.”',
       ],
       body: (
         <div className="stack">
           <Eyebrow>Por que é diferente</Eyebrow>
-          <h2>Não é mais um site de vagas.</h2>
-          <div className="cards three">
-            <section>
-              <h3>Quem viveu avalia</h3>
-              <p>Mulheres com deficiência avaliam a empresa, de forma anônima.</p>
-            </section>
-            <section className="with-seal">
-              <img src="/selo-good-to-work.png" alt="" />
-              <h3>Selo que olha além da nota</h3>
-              <p>Critérios, provas, análise humana e validade de 12 meses.</p>
-            </section>
-            <section>
-              <h3>Apoio depois do sim</h3>
-              <p>Vaga sem pedir diagnóstico, duas madrinhas e 90 dias de acompanhamento.</p>
-            </section>
-          </div>
-        </div>
-      ),
-    },
-    {
-      id: 'cuidados',
-      title: 'Cuidados',
-      part: 'palco',
-      time: '0:12',
-      notes: [
-        '“Três cuidados. Tudo o que vocês viram é fictício. Informação sobre deficiência é opcional e protegida por padrão, seguindo a LGPD. E usamos IA, declarada na Ficha da Solução, com revisão da equipe.”',
-      ],
-      body: (
-        <div className="stack">
-          <Eyebrow>Nossos cuidados</Eyebrow>
-          <h2>Responsáveis desde o protótipo.</h2>
-          <div className="cards three">
-            <section>
-              <h3>Dados fictícios</h3>
-              <p>Empresas, avaliações e pessoas da demo foram inventadas.</p>
-            </section>
-            <section>
-              <h3>Privacidade por padrão</h3>
-              <p>Deficiência é opcional e oculta. Avaliações anônimas. LGPD.</p>
-            </section>
-            <section>
-              <h3>IA declarada</h3>
-              <p>Usamos IA com revisão da equipe. Detalhes na Ficha da Solução.</p>
-            </section>
-          </div>
+          <h2>Portais de vagas param na contratação. Nós continuamos.</h2>
+          <ol className="steps four cycle">
+            <li><strong>Check-ins privados</strong><span>Semana 1, mês 1 e mês 3.</span></li>
+            <li><strong>Resumo anônimo</strong><span>A empresa sabe o que ajustar, sem expor ninguém.</span></li>
+            <li><strong>Feedback decide o selo</strong><span>Recebe e mantém só com bons retornos.</span></li>
+            <li><strong>Empresa melhora</strong><span>E mais mulheres ficam.</span></li>
+          </ol>
+          <p className="next"><b>Próximo passo:</b> piloto controlado, validando a acessibilidade com mulheres com deficiência e leitores de tela.</p>
         </div>
       ),
     },
@@ -238,19 +245,20 @@ function buildSlides(demoLoaded: boolean): Slide[] {
       id: 'fechamento',
       title: 'Fechamento',
       part: 'palco',
-      time: '0:13',
+      time: '0:15',
       tone: 'deep',
       notes: [
-        '“A Larissa não precisa de favor. Precisa de informação e de apoio. Acessa Elas: seu talento merece espaço. Sua história merece oportunidades.”',
-        'Pare, sorria, “Obrigada”. Fique neste slide durante as perguntas e vá para a reserva só se precisar.',
+        '“A Clara não precisava de caridade. Precisava de espaço para ser avaliada pelo trabalho e de apoio para ficar.”',
+        '“Seu talento merece espaço. Sua história merece oportunidades. Porque nenhuma ideia precisa ser inovadora, mas ela sempre tem que impactar pessoas.”',
+        'Pare, “Obrigada”. Fique neste slide durante as perguntas.',
       ],
       body: (
         <div className="center">
           <img src="/logo-acessa-elas.png" alt="Logo do Acessa Elas" className="cover-logo small-logo" />
           <h2 className="slogan">{slogan}</h2>
-          <p className="lead">Obrigada!</p>
-          <p className="small">Equipe Ctrl+Elas · {team.join(' · ')}</p>
-          <p className="small ia-line">Uso de IA declarado na Ficha da Solução. Dados e pessoas da demo são fictícios.</p>
+          <p className="lead">Porque nenhuma ideia precisa ser inovadora, mas ela sempre tem que impactar pessoas.</p>
+          <p className="small">Obrigada! · Equipe Ctrl+Elas · {team.join(' · ')}</p>
+          <p className="small ia-line">Uso de IA declarado na Ficha da Solução. Personas e dados da demo são fictícios.</p>
         </div>
       ),
     },
@@ -258,10 +266,7 @@ function buildSlides(demoLoaded: boolean): Slide[] {
       id: 'demo-imagens',
       title: 'Reserva · Demo em imagens',
       part: 'reserva',
-      notes: [
-        'Plano B da demo. Siga o mesmo roteiro apontando cada tela.',
-        'As imagens são capturas do protótipo com dados fictícios. Se mudarem as telas, gere as capturas de novo (pasta public/pitch).',
-      ],
+      notes: ['Plano B da demo. Siga o mesmo roteiro apontando cada tela.'],
       body: (
         <div className="stack">
           <Eyebrow>Reserva · demo em imagens</Eyebrow>
@@ -277,87 +282,71 @@ function buildSlides(demoLoaded: boolean): Slide[] {
       ),
     },
     {
-      id: 'selo',
-      title: 'Reserva · Como garantem que a empresa cumpre?',
+      id: 'q-diferenca',
+      title: 'Reserva · O que diferencia de portais de vagas?',
       part: 'reserva',
-      notes: [
-        '“Uma nota alta, sozinha, não dá o selo. A empresa envia provas, pessoas analisam e registram o motivo. Empresa e comunidade podem contestar. E o selo vence em 12 meses.”',
-        'Seja honesta: no protótipo a análise é simulada. Em produção, seria um comitê com fila de auditoria (está no roadmap).',
-      ],
+      notes: ['“Três coisas juntas: ela controla o que revela da deficiência, a vaga não pede diagnóstico e o acompanhamento continua depois da contratação, com madrinhas e retorno anônimo à empresa. Os portais param na vaga; o nosso problema é a permanência.”'],
       body: (
-        <div className="stack">
-          <Eyebrow>Pergunta da banca</Eyebrow>
-          <h2>Como garantem que a empresa cumpre?</h2>
-          <ol className="steps four">
-            <li><strong>Todos os critérios</strong><span>8 pilares. Nota alta sozinha não basta.</span></li>
-            <li><strong>Provas e análise</strong><span>A empresa envia evidências; pessoas decidem e registram o motivo.</span></li>
-            <li><strong>Pode contestar</strong><span>Empresa e comunidade pedem revisão.</span></li>
-            <li><strong>Vale 12 meses</strong><span>Depois, nova análise.</span></li>
-          </ol>
-          <p className="small">No protótipo, a análise é simulada. Comitê e fila de auditoria estão no roadmap.</p>
-        </div>
-      ),
-    },
-    {
-      id: 'identidade',
-      title: 'Reserva · Como protegem a identidade?',
-      part: 'reserva',
-      notes: [
-        '“Quem avalia aparece como avaliação anônima. Informação sobre deficiência é opcional, fica oculta por padrão e pode ser removida a qualquer momento. Os check-ins dos 90 dias são privados.”',
-        '[VALIDAR] Riscos reais: empresa pequena pode adivinhar quem avaliou. Resposta possível: publicar avaliações só depois de um número mínimo por empresa (a definir pela equipe).',
-      ],
-      body: (
-        <div className="stack">
-          <Eyebrow>Pergunta da banca</Eyebrow>
-          <h2>Como protegem a identidade de quem avalia?</h2>
-          <div className="cards two">
-            <section><h3>Avaliação anônima</h3><p>O nome não aparece para a empresa nem para o público.</p></section>
-            <section><h3>Deficiência é opcional</h3><p>Oculta por padrão. Dá para esconder ou apagar quando quiser.</p></section>
-            <section><h3>Check-ins privados</h3><p>O acompanhamento de 90 dias não é mostrado à empresa.</p></section>
-            <section><h3>Madrinha independente</h3><p>Uma madrinha da comunidade, fora da empresa, para escuta sigilosa.</p></section>
+        <Qa q="O que diferencia vocês de portais de vagas?">
+          <div className="cards three">
+            <section><h3>Ela decide o que revela</h3><p>Deficiência é opcional e oculta.</p></section>
+            <section><h3>Sem diagnóstico</h3><p>A vaga não pede laudo.</p></section>
+            <section><h3>Depois do sim</h3><p>Madrinhas e retorno anônimo à empresa.</p></section>
           </div>
-        </div>
+        </Qa>
       ),
     },
     {
-      id: 'dados',
-      title: 'Reserva · De onde vêm os dados?',
+      id: 'q-avaliacoes',
+      title: 'Reserva · Avaliações verdadeiras e sem retaliação?',
       part: 'reserva',
       notes: [
-        '“Todos os dados da demo são fictícios, como pede o regulamento. Os números de contexto do problema vêm de fontes públicas, citadas no slide.”',
-        'Antes de apresentar, substitua cada [DADO] por número + fonte, ou remova.',
+        '“As avaliações são de mulheres que se cadastraram na plataforma, e o retorno para a empresa é sempre agregado e anônimo, sem identificar ninguém. Moderação e verificação de vínculo estão no plano do piloto.”',
+        'Selo: “Nosso papel é orientativo, nunca fiscalizatório. Se a experiência piora, a empresa pode perder o selo. Casos graves são encaminhados a órgãos competentes.”',
       ],
       body: (
-        <div className="stack">
-          <Eyebrow>Pergunta da banca</Eyebrow>
-          <h2>De onde vêm os dados?</h2>
+        <Qa q="Como garantem avaliações verdadeiras, sem retaliação?">
           <div className="cards two">
-            <section><h3>Demo: 100% fictícia</h3><p>Empresas, vagas, avaliações, perfis e madrinhas foram inventados pela equipe.</p></section>
-            <section><h3>Contexto: fontes públicas</h3><p><Dado>fonte e ano de cada número citado no slide do problema.</Dado></p></section>
+            <section><h3>Retorno agregado e anônimo</h3><p>A empresa nunca vê quem respondeu.</p></section>
+            <section><h3>Selo pode ser perdido</h3><p>Se a experiência piora, o selo cai. Papel orientativo, não fiscalizatório.</p></section>
+            <section><h3>Moderação no piloto</h3><p>Verificação de vínculo e moderação estão no plano.</p></section>
+            <section><h3>Regra mínima</h3><p><Dado>nº mínimo de feedbacks antes de conceder o selo e revisão periódica.</Dado></p></section>
           </div>
-          <p className="small">Nenhum dado pessoal real (CPF, telefone, endereço, saúde) foi usado.</p>
-        </div>
+        </Qa>
       ),
     },
     {
-      id: 'proximos',
-      title: 'Reserva · Próximos passos',
+      id: 'q-lgpd',
+      title: 'Reserva · Privacidade e LGPD',
       part: 'reserva',
-      notes: [
-        'Use se perguntarem sobre continuidade ou modelo de negócio.',
-        '[A DEFINIR] Modelo de sustentabilidade: a equipe precisa decidir e validar antes de falar. Não invente valores.',
-      ],
+      notes: ['“Dado de saúde é sensível, então a regra é minimização: a plataforma não pede diagnóstico, ela decide o que mostrar, e a empresa só recebe resumos anônimos. O protótipo usa apenas dados fictícios.”'],
       body: (
-        <div className="stack">
-          <Eyebrow>Depois do hackathon</Eyebrow>
-          <h2>Próximos passos</h2>
+        <Qa q="E a privacidade dos dados de deficiência?">
           <ul className="pains">
-            <li>Comitê e fila de auditoria do selo Good to Work.</li>
-            <li>Painel para empresas com indicadores anônimos de permanência.</li>
-            <li>Parcerias com ONGs e redes de apoio.</li>
+            <li>Minimização: a plataforma não pede diagnóstico.</li>
+            <li>Ela decide o que mostrar no perfil.</li>
+            <li>A empresa só recebe resumos anônimos.</li>
+            <li>O protótipo usa apenas dados fictícios.</li>
           </ul>
-          <p><span className="dado"><b>[A DEFINIR]</b> Modelo de sustentabilidade, validado pela equipe.</span></p>
-        </div>
+        </Qa>
+      ),
+    },
+    {
+      id: 'q-sustenta',
+      title: 'Reserva · Como se sustenta?',
+      part: 'reserva',
+      notes: [
+        '“O modelo ainda vai ser validado no piloto, e preferimos não chutar números. A hipótese é que a empresa, que tem a obrigação legal e o custo da rotatividade, seja quem financia.”',
+        'Confirmem com a equipe antes de dizer que é gratuito para as profissionais.',
+      ],
+      body: (
+        <Qa q="Como isso se sustenta?">
+          <ul className="pains">
+            <li>Modelo a validar no piloto, sem chutar números.</li>
+            <li>Hipótese: quem financia é a empresa, que tem a obrigação legal e o custo da rotatividade.</li>
+          </ul>
+          <p><span className="dado"><b>[DADO]</b> hipótese de receita da equipe (ex.: plano para empresas).</span></p>
+        </Qa>
       ),
     },
     {
@@ -365,19 +354,16 @@ function buildSlides(demoLoaded: boolean): Slide[] {
       title: 'Uso de IA',
       part: 'reserva',
       tone: 'blue',
-      notes: [
-        'O regulamento pede declarar na Ficha da Solução quais ferramentas de IA foram usadas e para quê. Este slide resume isso.',
-        '[CONFIRMAR] Revise a lista: deixe só o que a equipe usou de fato.',
-      ],
+      notes: ['“Usamos Claude e Gemini para estruturar a documentação, a ficha e o roteiro do pitch, e AntiGravity no desenvolvimento. Está declarado na Ficha da Solução.”'],
       body: (
         <div className="stack">
           <Eyebrow>Transparência</Eyebrow>
           <h2>Uso de IA declarado</h2>
           <ul className="ia-list">
-            <li><strong>Claude (Anthropic)</strong><span>Estruturar o roteiro do pitch e gerar o código deste deck. Revisado pela equipe.</span></li>
-            <li><span className="dado"><b>[CONFIRMAR]</b> Demais ferramentas (ex.: geração do site e de imagens) e para que foram usadas.</span></li>
+            <li><strong>Claude e Gemini</strong><span>Documentação, Ficha da Solução, roteiro do pitch e código deste deck.</span></li>
+            <li><strong>AntiGravity</strong><span>Desenvolvimento do protótipo.</span></li>
           </ul>
-          <p className="small">A equipe responde por todo o conteúdo, código e dados, inclusive o que foi gerado com IA.</p>
+          <p className="small">A equipe revisou e responde por todo o conteúdo, código e dados, inclusive o que foi gerado com IA.</p>
         </div>
       ),
     },
