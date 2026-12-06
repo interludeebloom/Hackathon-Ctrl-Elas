@@ -6,7 +6,7 @@ export type Post = { id:number; name:string; role:string; kind:string; date:stri
 const post = (id:number,name:string,role:string,kind:string,date:string,text:string,likes:number,comments:string[]=[],art?:string):Post => ({id,name,role,kind,date,text,likes,comments,art})
 
 export const seed: Post[] = [
-  post(1,'Mariana Costa','Designer gráfica','Projeto','04/12/2026','Atualizei meu portfólio com três identidades visuais para pequenos negócios. Cada uma vem com um guia simples de aplicação.',14,['Joana: O guia faz toda a diferença!'],'Três estudos de marca em azul e rosa'),
+  post(1,'Larissa Monteiro','Designer de produto · mulher PcD','Projeto','04/12/2026','Atualizei meu portfólio com um guia de contraste e tipografia para pequenos negócios, pensado também para quem tem baixa visão.',14,['Joana: O guia faz toda a diferença!'],'Três estudos de marca em azul e rosa'),
   post(2,'Bianca Rocha','Analista de dados','Conquista','03/12/2026','Concluí minha primeira certificação em análise de dados. Obrigada a quem estudou comigo.',32),
   post(3,'Joana Alves','Redatora e revisora · mulher PcD','Experiência profissional','02/12/2026','Pedi que os combinados das reuniões fossem registrados por escrito e a equipe adotou para todo mundo. Foi uma experiência muito positiva.',21,['Renata: Pauta enviada antes também ajuda muito.']),
   post(4,'Integrante anônima','Identidade protegida','Alerta de acessibilidade','30/11/2026','Em um processo seletivo, a plataforma de teste não funcionava com leitor de tela. Pergunte sobre o formato do teste antes. Não identificamos empresa nem pessoas neste relato.',18),

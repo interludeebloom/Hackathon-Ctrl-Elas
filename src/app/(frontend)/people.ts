@@ -8,15 +8,23 @@ export const exampleJobs: Job[] = [
 ]
 
 export type Profile = {
-  name:string; title:string; about:string; city:string; area:string; skills:string; experience:string; education:string
-  portfolio:string; achievements:string; interests:string; mode:string; contact:string
-  needs:string; useNeeds:boolean; disability:string; consent:boolean; showName:boolean; showCity:boolean; photo:string; cover:string
+  name:string; title:string; about:string; company:string; city:string; area:string; skills:string; experience:string; education:string
+  portfolio:string; achievements:string; interests:string; mode:string; contact:string; connections:number; openTo:string[]; extra:{title:string;text:string}[]
+  needs:string; useNeeds:boolean; disability:string; consent:boolean; showDisability:boolean; showName:boolean; showCity:boolean; photo:string; cover:string
 }
+// Pessoa fictícia. Ela escolheu mostrar que tem baixa visão; em novos cadastros isso vem desligado.
 export const exampleProfile: Profile = {
-  name:'Mariana Costa', title:'Designer gráfica', about:'Crio identidades visuais para pequenos negócios.', city:'Brasília · DF', area:'Design',
-  skills:'Identidade visual, ilustração, organização', experience:'Designer autônoma (2023 até hoje)', education:'Tecnólogo em Design Gráfico',
-  portfolio:'Identidades visuais para pequenos negócios.', achievements:'Primeiro projeto com guia de marca entregue', interests:'Design inclusivo',
-  mode:'Remoto', contact:'Texto', needs:'', useNeeds:false, disability:'', consent:false, showName:true, showCity:true, photo:'', cover:'',
+  name:'Larissa Monteiro', title:'Designer de produto | Acessibilidade digital | Pesquisa com usuárias | Mentora de iniciantes',
+  about:'Desenho produtos digitais que mais pessoas conseguem usar. Tenho baixa visão e levo essa vivência para as pesquisas, junto com a escuta de outras usuárias.',
+  company:'Estúdio Maré (fictício)', city:'Brasília, Distrito Federal, Brasil', area:'Design',
+  skills:'Identidade visual, Acessibilidade digital, Pesquisa com usuárias, Prototipagem, Leitor de tela',
+  experience:'Designer de produto · Estúdio Maré (fictício) · 2024 até hoje\nConsultora de acessibilidade · Projetos autônomos · 2022 a 2024',
+  education:'Instituto Horizonte (fictício) · Design de Produto',
+  portfolio:'Guia de contraste e tipografia para pequenos negócios\nRevisão de acessibilidade de um aplicativo de agendamento',
+  achievements:'Primeira oficina de design acessível ministrada', interests:'Design inclusivo', mode:'Remoto', contact:'Texto', connections:128,
+  openTo:['Projetos freelance','Mentoria'], extra:[],
+  needs:'legendas, leitor de tela', useNeeds:true, disability:'baixa visão', consent:true, showDisability:true, showName:true, showCity:true,
+  photo:'/perfil-exemplo.svg', cover:'/capa-exemplo.svg',
 }
 
 export type Mentor = { name:string; area:string; bio:string }

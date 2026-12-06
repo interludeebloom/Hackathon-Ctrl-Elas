@@ -59,7 +59,7 @@ export default function App() {
   const [status,setStatus]=useState('')
   const [profile,setProfile]=useState(exampleProfile)
   const [mentorName,setMentorName]=useState(mentors[0].name)
-  const [chats,setChats]=useState<Record<string,Message[]>>({[mentors[0].name]:[{mine:false,text:'Oi, Mariana! Como foi sua semana?'},{mine:false,text:'Se quiser, podemos revisar seu portfólio juntas.'}]})
+  const [chats,setChats]=useState<Record<string,Message[]>>({[mentors[0].name]:[{mine:false,text:'Oi, Larissa! Como foi sua semana?'},{mine:false,text:'Se quiser, podemos revisar seu portfólio juntas.'}]})
   const [unread,setUnread]=useState(2)
   const [applyStep,setApplyStep]=useState(0)
   const [application,setApplication]=useState('')
