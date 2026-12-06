@@ -134,9 +134,9 @@ button:disabled { cursor: not-allowed; }
 @keyframes intro-logo { from { opacity: 0; transform: scale(.8); } }
 @keyframes intro-texto { from { opacity: 0; transform: translateY(12px); } }
 
-/* Cor própria do acompanhamento após a contratação (verde), para destacá-lo no perfil. */
-[data-theme] { --care: #1f6b5c; --care-soft: #dcefe9; }
-[data-theme="escuro"] { --care: #8fd9c4; --care-soft: #17332d; }
+/* Cor do destaque de acompanhamento após a contratação, seguindo a paleta azul do site. */
+[data-theme] { --care: var(--blue); --care-soft: var(--blue-soft); }
+[data-theme="escuro"] { --care: var(--blue); --care-soft: var(--blue-soft); }
 [data-theme="contraste"], [data-access~="dark"] { --care: #ffeb66; --care-soft: #1c1c1c; }
 
 /* Fundo da página de cadastro (some nos modos escuro e de alto contraste, para não prejudicar a leitura). */
