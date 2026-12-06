@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { Profile } from './people'
+import type { Mentor, Profile } from './people'
 import { seed } from './Feed'
 import { box, button, field, heading, initials, primary, share } from './ui'
 
@@ -9,7 +9,7 @@ const menu = [['edit','Informações'],['photos','Capa e foto'],['open','Como po
 const availability = ['Vagas de trabalho','Projetos freelance','Mentoria','Palestras']
 const lines = (t:string) => t.split('\n').map(x=>x.trim()).filter(Boolean)
 
-export default function ProfilePage({profile:p,save,unread,hasMentor,go}:{profile:Profile;save:(p:Profile)=>void;unread:number;hasMentor:boolean;go:(v:string)=>void}) {
+export default function ProfilePage({profile:p,save,unread,mentor,go}:{profile:Profile;save:(p:Profile)=>void;unread:number;mentor?:Mentor;go:(v:string)=>void}) {
   const [panel,setPanel] = useState('')
   const [draft,setDraft] = useState(p)
   const [section,setSection] = useState({title:'',text:''})
@@ -38,7 +38,11 @@ export default function ProfilePage({profile:p,save,unread,hasMentor,go}:{profil
         {p.showDisability&&p.disability&&<p className="justify-self-center rounded-full bg-[var(--rose-soft)] px-4 py-1 font-bold text-[var(--rose)]">Mulher PcD · {p.disability}</p>}
         <p className="text-[1.1em]">{p.title}</p>
         <p className="text-[var(--muted)]">{[p.company,lines(p.education)[0],p.city].filter(Boolean).join(' · ')}</p>
-        <dl className="grid gap-3 py-1 sm:grid-cols-3">{[['Minha madrinha',hasMentor?'Acompanhando':'Ainda não tenho'],['Mulheres que indiquei',`${p.referrals} (exemplo)`],['Posso apoiar com',p.openTo.includes('Mentoria')?'Mentoria':p.openTo[0]??'A definir']].map(([k,v],i)=><div key={k} className={`grid content-start gap-1 rounded-2xl p-3 ${i===1?'bg-[var(--rose-soft)]':'bg-[var(--blue-soft)]'}`}><dt className="text-[.85em]">{k}</dt><dd className="font-bold">{v}</dd></div>)}</dl>
+        <dl className="grid gap-3 py-1 sm:grid-cols-3">{[
+          ['Minha madrinha',mentor?mentor.name:'Ainda não tenho',mentor?mentor.area:'Conheça as madrinhas'],
+          ['Mulheres que indiquei',p.referrals>0?`${p.referrals} ${p.referrals===1?'mulher':'mulheres'}`:'Nenhuma ainda',p.referrals>=3?'1 já foi contratada':p.referrals>0?'Em andamento':'Indique uma vaga'],
+          ['Posso apoiar com',p.openTo.includes('Mentoria')?'Mentoria':p.openTo[0]??'A definir',p.openTo.includes('Mentoria')&&p.area?`para iniciantes em ${p.area.toLowerCase()}`:'Veja como colaborar'],
+        ].map(([k,v,d],i)=><div key={k} className={`grid content-start gap-1 rounded-2xl p-4 ${i===1?'bg-[var(--rose-soft)]':'bg-[var(--blue-soft)]'}`}><dt className="text-[.85em] text-[var(--muted)]">{k}</dt><dd className="text-[1.15em] font-bold leading-tight">{v}</dd><dd className="text-[.9em]">{d}</dd></div>)}</dl>
         <button className={`${primary} justify-self-center`} aria-expanded={!!panel} onClick={()=>open(panel?panel:'edit')}>Editar perfil</button>
         {p.openTo.length>0&&<div className="rounded-xl bg-[var(--blue-soft)] p-4"><p className="font-bold">Estou disponível para</p><p>{p.openTo.join(' · ')}</p></div>}
         <p role="status" className="font-bold empty:hidden">{message}</p>
@@ -75,7 +79,7 @@ export default function ProfilePage({profile:p,save,unread,hasMentor,go}:{profil
     <button className="flex flex-wrap items-center gap-4 rounded-2xl bg-[#87445f] p-5 text-left text-white" onClick={()=>go('Madrinha')}>
       <svg aria-hidden="true" viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round"><path d="M4 5h16v11H9l-5 4zM8 9h8M8 12h5"/></svg>
       <span className="grid flex-1 gap-1"><span className="text-[1.3em] font-bold">Minha madrinha</span><span>Converse com sua madrinha e receba apoio na sua trajetória profissional.</span></span>
-      {hasMentor&&unread>0&&<span className="rounded-full bg-white px-3 py-1 font-bold text-[#87445f]">{unread} {unread===1?'mensagem não lida':'mensagens não lidas'}</span>}
+      {!!mentor&&unread>0&&<span className="rounded-full bg-white px-3 py-1 font-bold text-[#87445f]">{unread} {unread===1?'mensagem não lida':'mensagens não lidas'}</span>}
     </button>
 
     {card('Minha história',<p className="whitespace-pre-line">{p.about||'Ainda não preenchido.'}</p>)}
