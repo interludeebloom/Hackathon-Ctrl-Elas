@@ -20,11 +20,18 @@
   <a href="#-demonstração-visual">Demonstração Visual</a> ·
   <a href="#-arquitetura-e-stack">Arquitetura e Stack</a> ·
   <a href="#-guia-de-instalação-e-execução">Instalação</a> ·
+  <a href="#-roteiro-de-avaliação-em-2-minutos">Roteiro de Avaliação</a> ·
   <a href="#-próximos-passos-roadmap">Roadmap</a> ·
   <a href="#-equipe--ctrlelas">Equipe</a>
 </p>
 
 > Desenvolvido durante o **Hackathon Conectadas em Brasília** (04/12 a 06/12/2026) pela equipe **Ctrl+Elas**.
+
+| 🌐 Site publicado | 🎤 Apresentação (pitch) | 💻 Repositório |
+| :---: | :---: | :---: |
+| [hackathonctrl-elas.vercel.app](https://hackathonctrl-elas.vercel.app) | [hackathonctrl-elas.vercel.app/pitch](https://hackathonctrl-elas.vercel.app/pitch) | [github.com/interludeebloom/Hackathon-Ctrl-Elas](https://github.com/interludeebloom/Hackathon-Ctrl-Elas) |
+
+> ⚠️ **Todos os dados exibidos na plataforma são fictícios** (empresas, avaliações, selos, vagas, perfis, publicações e conversas). Veja [Dados fictícios e limitações](#-dados-fictícios-e-limitações-do-protótipo).
 
 </div>
 
@@ -52,9 +59,9 @@ O **Acessa Elas** resolve essas três lacunas em uma jornada conectada de ponta 
 
 | Pilar | Como funciona na prática | Arquivo principal |
 | :--- | :--- | :--- |
-| **1. Explorar Empresas & Selo Good to Work** | Páginas detalhadas de empresas com avaliações reais de mulheres PcD, indicadores de acessibilidade e critérios verificáveis do selo **Good to Work** (validade de 12 meses e direito de contestação). | [`Companies.tsx`](src/app/(frontend)/Companies.tsx) · [`SealPage.tsx`](src/app/(frontend)/SealPage.tsx) |
+| **1. Explorar Empresas & Selo Good to Work** | Páginas detalhadas de empresas com avaliações de mulheres PcD, indicadores de acessibilidade e critérios verificáveis do selo **Good to Work** (validade de 12 meses e direito de contestação). | [`Companies.tsx`](src/app/(frontend)/Companies.tsx) · [`SealPage.tsx`](src/app/(frontend)/SealPage.tsx) |
 | **2. Oportunidades Sem Pedido de Diagnóstico** | Vagas e fluxo de candidatura em 2 passos claros que destacam **adaptações garantidas**, **forma de comunicação** e exigências reais — **nunca pedem laudo ou diagnóstico**. Empresas também podem publicar vagas inclusivas direto na plataforma. | [`Opportunities.tsx`](src/app/(frontend)/Opportunities.tsx) |
-| **3. Comunidade & Carrossel na Home** | Feed temático interativo com busca e filtros por categoria (`#Conquista`, `#Dúvida`, `#Projeto`, `#Publicação`), publicações com mídia, carrossel automático acessível na tela inicial e bloqueio automático contra exposição acidental de dados pessoais (CPF, e-mail, telefone, chave PIX). | [`Feed.tsx`](src/app/(frontend)/Feed.tsx) · [`CommunityCarousel.tsx`](src/app/(frontend)/CommunityCarousel.tsx) |
+| **3. Comunidade & Carrossel na Home** | Feed temático interativo com busca e filtros por categoria (`#Conquista`, `#Dúvida`, `#Projeto`, `#Publicação`), publicações com mídia, carrossel automático acessível na tela inicial e bloqueio automático contra exposição acidental de dados pessoais (e-mail, CPF, telefone, @ de rede social e código CID de diagnóstico). | [`Feed.tsx`](src/app/(frontend)/Feed.tsx) · [`CommunityCarousel.tsx`](src/app/(frontend)/CommunityCarousel.tsx) |
 | **4. Perfil Profissional com Privacidade LGPD** | Perfil completo com capa, habilidades, experiências, portfólio, selos de conquista, histórico de publicações na comunidade e **controle granular de consentimento**: informações sobre deficiência e recursos de acessibilidade vêm protegidas por padrão e podem ser ocultadas ou removidas a qualquer momento. | [`ProfilePage.tsx`](src/app/(frontend)/ProfilePage.tsx) · [`Signup.tsx`](src/app/(frontend)/Signup.tsx) |
 | **5. Rede de Madrinhas (Chat em Mockup)** | Cada mulher conta com **duas madrinhas**: uma **Madrinha da empresa** (apoio interno para acessos e adaptações práticas) e uma **Madrinha da comunidade** (escuta sigilosa independente), acessíveis por um chat interativo em mockup de smartphone diretamente do perfil ou do acompanhamento. | [`Mentorship.tsx`](src/app/(frontend)/Mentorship.tsx) |
 | **6. Acompanhamento Pós-Contratação (90 dias)** | Painel dedicado aos primeiros 90 dias com barra de progresso (`Semana 1`, `Mês 1`, `Mês 3`), check-ins privados confidenciais sobre adaptação e acolhimento, histórico cronológico e validação de privacidade nas anotações. | [`FollowUp.tsx`](src/app/(frontend)/FollowUp.tsx) |
@@ -100,9 +107,8 @@ O selo tem **validade de 12 meses** e garante **direito de contestação e revis
 
 <div align="center">
 
-<!-- Atualize os links abaixo com as URLs oficiais do deploy e do pitch quando publicar -->
-[![Deploy ao Vivo](https://img.shields.io/badge/🚀_Deploy_ao_Vivo-Em_breve-315F86?style=for-the-badge)](#)
-[![Vídeo Pitch](https://img.shields.io/badge/🎬_Vídeo_Pitch-Assistir_no_YouTube-87445F?style=for-the-badge)](#)
+[![Site publicado](https://img.shields.io/badge/🚀_Site_publicado-Acessar-315F86?style=for-the-badge)](https://hackathonctrl-elas.vercel.app)
+[![Pitch](https://img.shields.io/badge/🎤_Pitch-Ver_apresentação-87445F?style=for-the-badge)](https://hackathonctrl-elas.vercel.app/pitch)
 
 </div>
 
@@ -112,22 +118,6 @@ O selo tem **validade de 12 meses** e garante **direito de contestação e revis
 | :---: | :---: | :---: |
 | <img src="public/banner-perfil.jpg" alt="Banner ilustrativo do perfil Acessa Elas em tons rosa e azul" width="320" /> | <img src="public/selo-good-to-work.png" alt="Selo Good to Work Acessa Elas" width="160" /> | <img src="public/post-oficina-acessibilidade.jpg" alt="Oficina prática de acessibilidade digital com designer e colegas" width="320" /> |
 
-<details>
-<summary><strong>🖼️ Roteiro de Capturas de Tela / GIF para os Jurados (clique para expandir)</strong></summary>
-
-<br />
-
-> Dica para o time antes da entrega final: grave 1 GIF curto (15–30s) percorrendo o fluxo completo ou insira as capturas na pasta `docs/screenshots/` apontando na tabela abaixo.
-
-| Tela / Fluxo | O que destacar na demonstração | Arquivo sugerido |
-| :--- | :--- | :--- |
-| **Início + Carrossel** | Hero *"Acessibilidade é o começo"*, seção Como Funciona e carrossel automático de publicações | `<!-- ![Home](docs/screenshots/01-home.png) -->` |
-| **Explorar Empresas & Selo** | Filtros por modalidade/adaptações, notas de inclusão e critérios do Selo Good to Work | `<!-- ![Empresas](docs/screenshots/02-empresas.png) -->` |
-| **Meu Perfil + Chat Madrinha** | Banner personalizado, selos de conquista e modal com mockup de celular desfocando o fundo | `<!-- ![Perfil e Chat](docs/screenshots/03-perfil-chat.png) -->` |
-| **Acompanhamento (90 dias)** | Barra de progresso, marcos (`Semana 1`, `Mês 1`, `Mês 3`), check-in sigiloso e rede de apoio | `<!-- ![Acompanhamento](docs/screenshots/04-acompanhamento.png) -->` |
-| **Painel de Acessibilidade** | Ativação de perfis assistivos (Baixa Visão, Dislexia, Alto Contraste) em tempo real | `<!-- ![Acessibilidade](docs/screenshots/05-acessibilidade.png) -->` |
-
-</details>
 
 ### Fluxo da Usuária na Plataforma
 
@@ -144,6 +134,9 @@ flowchart LR
     G --> I["Madrinha da Empresa + Madrinha da Comunidade (Chat Modal)"]
     D --> J["Meu Perfil e Conquistas"]
     J --> I
+    A -. "Perfil empresa" .-> K["Painel da Empresa"]
+    K --> L["Publicar Vaga Inclusiva"]
+    L --> C
 ```
 
 ---
@@ -304,6 +297,10 @@ Depois de iniciar, acesse no navegador:
 - **Plataforma Acessa Elas**: [http://localhost:3000](http://localhost:3000)
 - **Painel CMS (Payload Admin)**: [http://localhost:3000/admin](http://localhost:3000/admin)
 
+**Atalho no Windows:** dê dois cliques em [`run-site.bat`](run-site.bat). O script confere se o Node.js está instalado, instala as dependências na primeira vez (`corepack pnpm@10 install`) e inicia o site em `http://localhost:3000`.
+
+> As variáveis de ambiente do passo 3 **não são necessárias para navegar no protótipo**; elas só importam para quem quiser ativar o painel `/admin` do Payload com banco próprio. Para avaliar, o caminho mais rápido é o [site publicado](https://hackathonctrl-elas.vercel.app).
+
 ### 5. Outros comandos úteis
 
 ```bash
@@ -319,6 +316,34 @@ pnpm start
 # Formatar código com oxfmt
 pnpm format
 ```
+
+---
+
+## 🧭 Roteiro de Avaliação em 2 Minutos
+
+Sem instalar nada, acesse o [site publicado](https://hackathonctrl-elas.vercel.app) e siga estes passos:
+
+1. **Acessibilidade:** clique no botão flutuante **Acessibilidade**, na lateral da tela, e ative o perfil **Baixa visão**. O site inteiro se ajusta na hora.
+2. **Vaga sem diagnóstico:** no menu, abra **Oportunidades**, escolha uma vaga e veja a seção **Acessibilidade e adaptações**. Clique em **Candidatar-se**: em nenhum momento é pedido laudo ou diagnóstico.
+3. **Madrinhas:** abra **Meu perfil** e clique em **Conversar com madrinha** para ver o chat no mockup de celular.
+4. **Proteção de dados:** em **Comunidade**, tente publicar um texto com um e-mail ou um número como `123.456.789-00`. A publicação é bloqueada com um aviso de privacidade.
+5. **Empresas e selo:** em **Explorar empresas**, abra uma empresa para ver as avaliações, os indicadores de acessibilidade e os critérios do Selo Good to Work.
+
+A apresentação do projeto está em [/pitch](https://hackathonctrl-elas.vercel.app/pitch).
+
+---
+
+## 🔒 Dados Fictícios e Limitações do Protótipo
+
+**Todos os dados exibidos são fictícios**, criados apenas para demonstrar o protótipo: empresas, avaliações, certificações, vagas, perfis, publicações e conversas. Nenhum dado real ou sensível de pessoas é coletado ou armazenado.
+
+Para deixar claro o que é funcional e o que é demonstração:
+
+- **Sem login e sem banco de dados real:** cadastro, candidaturas, publicações e check-ins ficam só na memória do navegador e somem ao recarregar a página.
+- **Chat das madrinhas simulado:** as conversas são um mockup; não há pessoas reais respondendo.
+- **Libras e Navegação por face:** os botões existem, mas os recursos aparecem como "em breve". A integração com o VLibras e com reconhecimento facial está no roadmap.
+- **Selo Good to Work:** os critérios e o processo estão descritos, mas não há fluxo real de auditoria; os selos exibidos são fictícios.
+- **Filtro de dados pessoais:** reconhece padrões comuns (e-mail, CPF, telefone, @ de rede social e código CID), não todos os casos possíveis.
 
 ---
 
@@ -351,10 +376,13 @@ Projeto idealizado e desenvolvido no **Hackathon Conectadas Brasília** pela equ
 | **Amanda Weiler** | Desenvolvimento Full-Stack, Arquitetura e Acessibilidade (`Platform`, `Companies`, `Accessibility`, `Payload`) | [![GitHub](https://img.shields.io/badge/GitHub-interludeebloom-181717?style=flat-square&logo=github)](https://github.com/interludeebloom) |
 | **Grazielly Sabino** | Desenvolvimento Front-end, Comunidade, Perfil, Chat de Madrinhas e Pós-Contratação (`Feed`, `ProfilePage`, `FollowUp`) | [![GitHub](https://img.shields.io/badge/GitHub-sabinograzielly-181717?style=flat-square&logo=github)](https://github.com/sabinograzielly) |
 | **Ana Júlia Alemar de Souza** | Desenvolvimento Front-end, Fluxo de Oportunidades e Experiência de Vagas (`Opportunities`) | [![GitHub](https://img.shields.io/badge/GitHub-Ynajooje-181717?style=flat-square&logo=github)](https://github.com/Ynajooje) |
+| **Ramyne Fernandes** | Ideação, documentos de entrega e pitch | |
 
-<!-- Caso haja integrantes de Design/UX, Produto ou Pitch sem commits no GitHub, adicione linhas na tabela acima seguindo o formato:
-| **Nome Completo** | UX/UI Design, Pesquisa & Pitch | [LinkedIn](https://linkedin.com/in/usuario) |
--->
+---
+
+## 🤖 Declaração de Uso de Inteligência Artificial
+
+A equipe utilizou ferramentas de IA generativa como apoio: **Claude** e **Claude Code** (Anthropic), **Gemini** (Google) e **Antigravity** (Google). Elas apoiaram a ideação, a escrita e revisão de código, a redação de textos e documentação (incluindo este README) e a preparação do pitch. Todo o conteúdo gerado com apoio de IA foi revisado, ajustado e validado pela equipe, que é responsável pelas decisões e pela entrega final.
 
 ---
 
