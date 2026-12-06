@@ -133,7 +133,7 @@ export default function App() {
         <section className={`${wrap} grid items-center gap-10 py-14 md:grid-cols-[1.15fr_1fr] md:py-20`}>
           <div data-enter className="grid gap-6">
             <p className={eyebrow}>Inclusão profissional de mulheres e PcD</p>
-            <h1 className="text-[2.1em] font-bold leading-[1.12] tracking-tight md:text-[3em]">Seu talento merece espaço. <span className="text-[var(--rose)]">Sua história merece oportunidades.</span></h1>
+            <h1 className="text-[2.1em] font-bold leading-[1.12] tracking-tight md:text-[3em]">Acessibilidade é o começo. <span className="text-[var(--rose)]">O protagonismo de mulheres com deficiência é o destino.</span></h1>
             <p className="max-w-xl text-[1.15em] leading-relaxed text-[var(--muted)]">Conheça empresas, compartilhe experiências e encontre oportunidades em uma comunidade que acredita na inclusão profissional.</p>
             <Actions><button className={primary} onClick={()=>go('Empresas')}>Explorar empresas</button><button className={button} onClick={()=>go('Feed')}>Fazer parte da comunidade</button></Actions>
           </div>

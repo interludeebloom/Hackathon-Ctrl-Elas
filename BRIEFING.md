@@ -25,7 +25,7 @@ O projeto não deve parecer apenas um site de vagas. Seu diferencial é oferecer
 
 SLOGAN:
 
-"Seu talento merece espaço. Sua história merece oportunidades."
+"Acessibilidade é o começo. O protagonismo de mulheres com deficiência é o destino."
 
 ## 2. IDENTIDADE VISUAL
 
@@ -325,7 +325,7 @@ Criar uma página inicial que apresente o propósito do Acessa Elas.
 
 Seção principal:
 
-"Seu talento merece espaço. Sua história merece oportunidades."
+"Acessibilidade é o começo. O protagonismo de mulheres com deficiência é o destino."
 
 Texto:
 
@@ -817,4 +817,4 @@ O Acessa Elas deve transmitir a sensação de que as mulheres têm voz, são ouv
 
 NOME: ACESSA ELAS.
 
-SLOGAN: "Seu talento merece espaço. Sua história merece oportunidades."
+SLOGAN: "Acessibilidade é o começo. O protagonismo de mulheres com deficiência é o destino."
