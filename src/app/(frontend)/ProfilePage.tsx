@@ -9,6 +9,16 @@ const menu = [['edit','Informações'],['photos','Capa e foto'],['open','Como po
 const availability = ['Vagas de trabalho','Projetos freelance','Mentoria','Palestras']
 const lines = (t:string) => t.split('\n').map(x=>x.trim()).filter(Boolean)
 
+// Escolhe o ícone do selo pelo assunto da conquista.
+function badgeIcon(text:string) {
+  const t = text.toLowerCase()
+  if (/oficina|palestra|aula|curso|workshop/.test(t)) return <><path d="M3 4h18v11H3zM12 15v4M8 20h8"/><path d="m10 7.5 4 2-4 2z"/></>
+  if (/prêmio|premi|destaque|vencedor/.test(t)) return <path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6"/>
+  if (/mentor|madrinha|apoi/.test(t)) return <path d="M12 21s-7-4.4-9-9.2C1.6 8 4 5 7 5c2 0 3.4 1 5 3 1.6-2 3-3 5-3 3 0 5.4 3 4 6.8C19 16.6 12 21 12 21z"/>
+  if (/artigo|publica|livro|escrev/.test(t)) return <path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21V5M8 8h7M8 11h5"/>
+  return <><circle cx="12" cy="9" r="5"/><path d="m9 13-2 8 5-3 5 3-2-8"/></>
+}
+
 export default function ProfilePage({profile:p,save,unread,mentor,go}:{profile:Profile;save:(p:Profile)=>void;unread:number;mentor?:Mentor;go:(v:string)=>void}) {
   const [panel,setPanel] = useState('')
   const [draft,setDraft] = useState(p)
@@ -22,6 +32,9 @@ export default function ProfilePage({profile:p,save,unread,mentor,go}:{profile:P
   const check = (checked:boolean,change:(v:boolean)=>void,label:string) => <label key={label} className="flex min-h-11 cursor-pointer items-center gap-2"><input type="checkbox" className="size-5 shrink-0" checked={checked} onChange={e=>change(e.target.checked)}/>{label}</label>
   const missing = ([['Foto de perfil',p.photo],['Sobre',p.about],['Experiências',p.experience],['Formação',p.education],['Habilidades',p.skills],['Portfólio',p.portfolio],['Conquistas',p.achievements]] as const).filter(([,v])=>!v).map(([k])=>k)
   const posts = seed.filter(x=>x.name===p.name)
+  const badges = (value:string) => lines(value).length ? <ul aria-label="Selos de conquistas" className="grid grid-cols-2 gap-4 sm:grid-cols-3">{lines(value).map(x=><li key={x} className="grid content-start justify-items-center gap-2 text-center">
+    <span aria-hidden="true" className="grid size-20 place-items-center rounded-full border-4 border-[var(--rose)] bg-[var(--rose-soft)] text-[var(--rose)] shadow-[var(--shadow)]"><svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round">{badgeIcon(x)}</svg></span>
+    <span className="font-bold leading-snug">{x}</span></li>)}</ul> : <p className="text-[var(--muted)]">Ainda não preenchido.</p>
   const card = (title:string,children:React.ReactNode) => <section key={title} className={`${box} grid gap-3`}><h2 className={heading}>{title}</h2>{children}</section>
   const list = (value:string) => lines(value).length ? <ul className="divide-y divide-[var(--soft)]">{lines(value).map(x=><li key={x} className="py-3 first:pt-0 last:pb-0">{x}</li>)}</ul> : <p className="text-[var(--muted)]">Ainda não preenchido.</p>
 
@@ -89,7 +102,7 @@ export default function ProfilePage({profile:p,save,unread,mentor,go}:{profile:P
     {card('Formação',list(p.education))}
     {card('Habilidades',<ul className="flex flex-wrap gap-2">{p.skills.split(',').map(x=>x.trim()).filter(Boolean).map(x=><li key={x} className="rounded-full bg-[var(--blue-soft)] px-4 py-2 font-bold">{x}</li>)}</ul>)}
     {card('Portfólio',list(p.portfolio))}
-    {card('Conquistas',list(p.achievements))}
+    {card('Conquistas',badges(p.achievements))}
         {p.extra.map(x=>card(x.title,<p className="whitespace-pre-line">{x.text}</p>))}
     <div className="flex flex-wrap gap-2"><button className={button} onClick={()=>go('Indicações')}>Indique e fortaleça</button></div>
   </div>
