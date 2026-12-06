@@ -13,7 +13,7 @@ export type Profile = {
   needs:string; useNeeds:boolean; disability:string; consent:boolean; showDisability:boolean; showName:boolean; showCity:boolean; photo:string; cover:string
 }
 export const exampleProfile: Profile = {
-  name:'Larissa Monteiro', title:'Designer de Produto Sênior | Acessibilidade Digital (WCAG 2.2) | Pesquisa com Usuárias | Mentora de Carreira',
+  name:'Clara Mendes', title:'Designer de Produto Sênior | Acessibilidade Digital (WCAG 2.2) | Pesquisa com Usuárias | Mentora de Carreira',
   about:'Sou designer de produto com mais de 6 anos de atuação desenhando experiências digitais acessíveis, claras e funcionais do rascunho à entrega.\n\nTenho baixa visão e levo essa vivência para pesquisas com usuárias reais, auditorias de contraste e navegação por teclado, além de mentorar mulheres PcD que estão entrando na área de produto e tecnologia.',
   company:'Estúdio Maré', city:'Brasília, Distrito Federal, Brasil', area:'Design',
   skills:'Design Systems Acessíveis, WCAG 2.2 AA/AAA, Pesquisa com Usuárias, Prototipagem no Figma, Testes com Leitor de Tela (NVDA e VoiceOver), Arquitetura da Informação, Design Critique Inclusivo, Facilitadora de Oficinas',

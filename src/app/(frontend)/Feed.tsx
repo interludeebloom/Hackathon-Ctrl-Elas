@@ -111,14 +111,14 @@ const norm = (t: string) => t.normalize('NFD').replace(/\p{Diacritic}/gu, '').to
 export const seed: Post[] = [
   post(
     9,
-    'Larissa Monteiro',
+    'Clara Mendes',
     'Designer de Produto Sênior · mulher PcD',
     'Conquista',
     '06/12/2026',
     'Fechei mais uma oficina prática de acessibilidade no produto com o time! Testamos protótipos de alto contraste e fluxos de teclado com leitor de tela direto nas etapas iniciais de criação. Quando inclusão entra no rascunho, todo mundo ganha autonomia.',
     41,
     [
-      'Renata: Que registro lindo, Larissa! Essa oficina fez muita diferença para quem está começando.',
+      'Renata: Que registro lindo, Clara! Essa oficina fez muita diferença para quem está começando.',
       'Camila: Referência necessária! Levar teste com leitor de tela para o início muda o produto inteiro.',
     ],
     undefined,
