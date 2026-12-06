@@ -1,421 +1,449 @@
 'use client'
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 
 /*
-  Deck do pitch do Acessa Elas (rota /pitch).
+  Deck do pitch do AcessaElas (rota /pitch) — 12 slides, palco fixo 1280×720.
   Atalhos: → / Espaço / PageDown = próximo · ← / PageUp = anterior · Home / End = primeiro / último
            N = notas do apresentador · F = tela cheia · R = zerar cronômetro
-  A URL guarda o slide atual (/pitch#3 abre o slide 3).
-  [DADO] marca números que a equipe precisa confirmar em fonte pública antes de apresentar.
+  A URL guarda o slide atual (/pitch#1 a /pitch#12).
+  Slides 7 e 9 embutem o próprio site ao vivo. Quando o foco está dentro do site, use a pílula
+  no canto inferior direito (← ↻ ↗ →). Passadores de slide (PageUp/PageDown) funcionam mesmo assim.
 */
 
+type Demo = { src: string; title: string }
 type Slide = {
   id: string
   title: string
-  part: 'palco' | 'reserva'
-  time?: string
-  tone?: 'light' | 'blue' | 'rose' | 'deep'
+  tone?: 'light' | 'deep'
+  enter?: 'up' | 'side'
+  foot?: ReactNode
   notes: string[]
-  body: ReactNode
-}
-
-const Dado = ({ children }: { children: ReactNode }) => (
-  <span className="dado"><b>[DADO]</b> {children}</span>
-)
-const Eyebrow = ({ children }: { children: ReactNode }) => <p className="eyebrow">{children}</p>
-
-const team = ['Ramyne Fernandes (líder)', 'Grazielly Sabino', 'Amanda Weiler', 'Ana Júlia Alemar']
-const slogan = (
-  <>
-    Seu talento merece espaço.
-    <br />
-    Sua história merece oportunidades.
-  </>
-)
-
-const demoSteps = [
-  ['0:10', 'Barra de acessibilidade', 'Temas, tamanho de letra, leitura em voz e teclado.'],
-  ['0:15', 'Empresas e selo', 'Avaliações de quem trabalhou lá. Selo vem dos feedbacks.'],
-  ['0:10', 'Oportunidades', 'Vaga de designer do Ateliê: sem pedir laudo.'],
-  ['0:20', 'Madrinhas e check-ins', 'Duas madrinhas e check-ins privados até o mês 3.'],
-] as const
-
-const demoShots = [
-  ['/pitch/demo-inicio.png', 'Início', 'Tela inicial do Acessa Elas'],
-  ['/pitch/demo-acessibilidade.png', 'Barra de acessibilidade', 'Painel de acessibilidade aberto com os perfis de acessibilidade'],
-  ['/pitch/demo-empresas.png', 'Explorar empresas', 'Lista de empresas fictícias com filtros e selo'],
-  ['/pitch/demo-selo.png', 'Selo', 'Página do selo com critérios e estados'],
-  ['/pitch/demo-vagas.png', 'Oportunidades', 'Lista de vagas fictícias com informações de acessibilidade'],
-  ['/pitch/demo-comunidade.png', 'Comunidade', 'Feed da comunidade com publicações fictícias'],
-] as const
-
-function DemoFrame({ load }: { load: boolean }) {
-  return (
-    <div className="demo-frame">
-      {load ? (
-        <iframe src="/" title="Site do Acessa Elas, demonstração ao vivo" />
-      ) : (
-        <p className="demo-wait">A demonstração carrega ao chegar neste slide.</p>
-      )}
-    </div>
-  )
-}
-
-const Qa = ({ q, children }: { q: string; children: ReactNode }) => (
-  <div className="stack">
-    <Eyebrow>Pergunta da banca</Eyebrow>
-    <h2>{q}</h2>
-    {children}
-  </div>
-)
-
-function buildSlides(demoLoaded: boolean): Slide[] {
-  return [
-    {
-      id: 'capa',
-      title: 'Acessa Elas',
-      part: 'palco',
-      tone: 'blue',
-      notes: ['A capa fica no telão enquanto vocês sobem. Não fale aqui: passe direto para a Clara.'],
-      body: (
-        <div className="cover">
-          <img src="/logo-acessa-elas.png" alt="Logo do Acessa Elas" className="cover-logo" />
-          <h1>Acessa Elas</h1>
-          <p className="lead">{slogan}</p>
-          <p className="small">Hackathon Conectadas · Desafio 2: Acessibilidade · Equipe Ctrl+Elas</p>
-        </div>
-      ),
-    },
-    {
-      id: 'clara',
-      title: 'Clara e Ateliê Horizonte',
-      part: 'palco',
-      time: '0:45',
-      notes: [
-        '“Conheça a Clara. Ela tem 32 anos, é designer e é uma mulher com deficiência. Tem formação e portfólio, mas hoje depende de indicações de conhecidos. Quando tenta vagas formais, esbarra em cadastros pouco acessíveis e no desconforto de explicar sua deficiência antes de ser avaliada pelo trabalho. Na única vez em que entrou por cota, foi contratada, mas não foi incluída: sem adaptações nem apoio, acabou saindo.”',
-        '“Do outro lado está o Ateliê Horizonte, uma agência de design que precisa cumprir a Lei de Cotas e quer diversificar o time. Mas recebe poucas candidatas, tem medo de errar na triagem e, quando contrata, não consegue reter.”',
-      ],
-      body: (
-        <div className="stack">
-          <Eyebrow>O problema dos dois lados</Eyebrow>
-          <div className="cards two personas">
-            <section>
-              <div className="avatar rose">C</div>
-              <h3>Clara, 32 anos</h3>
-              <p className="role">Designer · mulher com deficiência</p>
-              <ul>
-                <li>Depende de indicações</li>
-                <li>Cadastros pouco acessíveis</li>
-                <li>Entrou por cota, não foi incluída</li>
-              </ul>
-            </section>
-            <section>
-              <div className="avatar blue">AH</div>
-              <h3>Ateliê Horizonte</h3>
-              <p className="role">Agência de design · Lei de Cotas</p>
-              <ul>
-                <li>Recebe poucas candidatas</li>
-                <li>Medo de errar na triagem</li>
-                <li>Contrata, mas não retém</li>
-              </ul>
-            </section>
-          </div>
-          <p className="small">Personas fictícias.</p>
-        </div>
-      ),
-    },
-    {
-      id: 'dados',
-      title: 'A Clara não é a única',
-      part: 'palco',
-      time: '0:20',
-      notes: [
-        '“A Clara e o Ateliê são fictícios. O cenário, infelizmente, não é.”',
-        '“89% das mulheres com deficiência dizem já ter sofrido capacitismo nas empresas. 78% não realizam trabalho remunerado, contra 50% das mulheres sem deficiência. E 80% vivem em famílias com renda de até dois salários mínimos.”',
-        '“A Lei de Cotas abre a porta, mas não garante que ninguém fique.”',
-        'ATENÇÃO: o 89% ainda está sem fonte confirmada. Se não confirmar, não fale esse número e comece pelo 78%.',
-      ],
-      body: (
-        <div className="stack">
-          <Eyebrow>A Clara não é a única</Eyebrow>
-          <div className="stats">
-            <div>
-              <strong>89%</strong>
-              <span>já sofreram capacitismo nas empresas</span>
-              <Dado>confirmar instituição e ano</Dado>
-            </div>
-            <div>
-              <strong>78%</strong>
-              <span>não têm trabalho remunerado (50% entre mulheres sem deficiência)</span>
-            </div>
-            <div>
-              <strong>80%</strong>
-              <span>vivem com renda familiar de até 2 salários mínimos</span>
-            </div>
-          </div>
-          <p className="lead">A Lei de Cotas abre a porta, mas não garante que ninguém fique.</p>
-          <p className="source">Fontes: Diário PcD, Radar da Inclusão (23/10/2026), para 78% e 80%; AgênciaGov (07/2024), Lei de Cotas.</p>
-        </div>
-      ),
-    },
-    {
-      id: 'solucao',
-      title: 'Solução',
-      part: 'palco',
-      time: '0:20',
-      tone: 'rose',
-      notes: [
-        '“Por isso criamos o Acessa Elas, uma plataforma acessível que conecta mulheres com deficiência, comunidade e empresas como o Ateliê para gerar renda, visibilidade e permanência.”',
-        '“Ela funciona antes da contratação, com perfil focado no trabalho e vagas sem pedido de diagnóstico, e depois, com madrinhas e check-ins confidenciais nos primeiros 90 dias.”',
-        '“Além disso, contamos com o apoio de uma comunidade real, para acolhimento e visibilidade de mulheres com deficiência. Vamos mostrar.”',
-      ],
-      body: (
-        <div className="stack">
-          <Eyebrow>A solução</Eyebrow>
-          <h2 className="statement">
-            Uma plataforma acessível que conecta mulheres com deficiência, comunidade e empresas para gerar{' '}
-            <mark>renda, visibilidade e permanência</mark>.
-          </h2>
-          <div className="cards two">
-            <section><h3>Antes da contratação</h3><p>Perfil focado no trabalho. Vagas sem pedido de diagnóstico.</p></section>
-            <section><h3>Depois da contratação</h3><p>Madrinhas e check-ins confidenciais nos primeiros 90 dias.</p></section>
-          </div>
-        </div>
-      ),
-    },
-    {
-      id: 'demo',
-      title: 'Demo',
-      part: 'palco',
-      time: '0:55',
-      notes: [
-        'Clique dentro do site para usar a demo. As setas só voltam a trocar slide depois que você clicar fora do site (na faixa lateral). Ou use “Abrir o site em outra aba”.',
-        'Acessibilidade: “Antes de tudo, a plataforma se adapta a ela: três temas visuais, tamanho de letra, leitura em voz e navegação completa pelo teclado.”',
-        'Empresas e selo: “A Clara pode ver como cada empresa parceira trata mulheres com deficiência, pelas avaliações de quem já trabalhou lá. E o selo não é autodeclarado: a empresa só recebe o selo de acordo com os feedbacks das profissionais.”',
-        'Oportunidades: “Ela encontra a vaga de designer do Ateliê Horizonte: mostra tarefas, formato e adaptações, e não pede laudo. Ela se candidata passo a passo e escolhe o que revelar.”',
-        'Madrinhas e check-ins: “Contratada, ela não fica sozinha. Tem duas madrinhas: uma interna, colega da empresa, que ajuda com as adaptações do dia a dia, e uma externa, da comunidade, para uma escuta confidencial. E na semana 1, no mês 1 e no mês 3, ela faz check-ins privados. Só ela vê as próprias respostas.”',
-        'Se a demo travar: vá ao slide “Demo em imagens” pelo seletor das notas.',
-      ],
-      body: (
-        <div className="demo">
-          <DemoFrame load={demoLoaded} />
-          <aside className="demo-side">
-            <Eyebrow>Demo ao vivo · 0:55</Eyebrow>
-            <ol>
-              {demoSteps.map(([t, name, line]) => (
-                <li key={name}>
-                  <strong>{name}</strong>
-                  <span>{line}</span>
-                  <small>{t}</small>
-                </li>
-              ))}
-            </ol>
-            <p className="small">Dados e pessoas fictícios.</p>
-            <a className="link" href="/" target="_blank" rel="noopener">
-              Abrir o site em outra aba
-            </a>
-          </aside>
-        </div>
-      ),
-    },
-    {
-      id: 'diferencial',
-      title: 'Diferencial e próximos passos',
-      part: 'palco',
-      time: '0:25',
-      notes: [
-        '“Portais de vagas param na contratação. O Acessa Elas continua depois dela, num ciclo: os check-ins viram um resumo anônimo para a empresa, que sabe o que ajustar sem expor ninguém. E são esses feedbacks que decidem se a empresa parceira recebe e mantém o selo.”',
-        '“O próximo passo é um piloto controlado, validando a acessibilidade com mulheres com deficiência e leitores de tela.”',
-      ],
-      body: (
-        <div className="stack">
-          <Eyebrow>Por que é diferente</Eyebrow>
-          <h2>Portais de vagas param na contratação. Nós continuamos.</h2>
-          <ol className="steps four cycle">
-            <li><strong>Check-ins privados</strong><span>Semana 1, mês 1 e mês 3.</span></li>
-            <li><strong>Resumo anônimo</strong><span>A empresa sabe o que ajustar, sem expor ninguém.</span></li>
-            <li><strong>Feedback decide o selo</strong><span>Recebe e mantém só com bons retornos.</span></li>
-            <li><strong>Empresa melhora</strong><span>E mais mulheres ficam.</span></li>
-          </ol>
-          <p className="next"><b>Próximo passo:</b> piloto controlado, validando a acessibilidade com mulheres com deficiência e leitores de tela.</p>
-        </div>
-      ),
-    },
-    {
-      id: 'fechamento',
-      title: 'Fechamento',
-      part: 'palco',
-      time: '0:15',
-      tone: 'deep',
-      notes: [
-        '“A Clara não precisava de caridade. Precisava de espaço para ser avaliada pelo trabalho e de apoio para ficar.”',
-        '“Seu talento merece espaço. Sua história merece oportunidades. Porque nenhuma ideia precisa ser inovadora, mas ela sempre tem que impactar pessoas.”',
-        'Pare, “Obrigada”. Fique neste slide durante as perguntas.',
-      ],
-      body: (
-        <div className="center">
-          <img src="/logo-acessa-elas.png" alt="Logo do Acessa Elas" className="cover-logo small-logo" />
-          <h2 className="slogan">{slogan}</h2>
-          <p className="lead">Porque nenhuma ideia precisa ser inovadora, mas ela sempre tem que impactar pessoas.</p>
-          <p className="small">Obrigada! · Equipe Ctrl+Elas · {team.join(' · ')}</p>
-          <p className="small ia-line">Uso de IA declarado na Ficha da Solução. Personas e dados da demo são fictícios.</p>
-        </div>
-      ),
-    },
-    {
-      id: 'demo-imagens',
-      title: 'Reserva · Demo em imagens',
-      part: 'reserva',
-      notes: ['Plano B da demo. Siga o mesmo roteiro apontando cada tela.'],
-      body: (
-        <div className="stack">
-          <Eyebrow>Reserva · demo em imagens</Eyebrow>
-          <div className="shots">
-            {demoShots.map(([src, label, alt]) => (
-              <figure key={src}>
-                <img src={src} alt={alt} loading="lazy" />
-                <figcaption>{label}</figcaption>
-              </figure>
-            ))}
-          </div>
-        </div>
-      ),
-    },
-    {
-      id: 'q-diferenca',
-      title: 'Reserva · O que diferencia de portais de vagas?',
-      part: 'reserva',
-      notes: ['“Três coisas juntas: ela controla o que revela da deficiência, a vaga não pede diagnóstico e o acompanhamento continua depois da contratação, com madrinhas e retorno anônimo à empresa. Os portais param na vaga; o nosso problema é a permanência.”'],
-      body: (
-        <Qa q="O que diferencia vocês de portais de vagas?">
-          <div className="cards three">
-            <section><h3>Ela decide o que revela</h3><p>Deficiência é opcional e oculta.</p></section>
-            <section><h3>Sem diagnóstico</h3><p>A vaga não pede laudo.</p></section>
-            <section><h3>Depois do sim</h3><p>Madrinhas e retorno anônimo à empresa.</p></section>
-          </div>
-        </Qa>
-      ),
-    },
-    {
-      id: 'q-avaliacoes',
-      title: 'Reserva · Avaliações verdadeiras e sem retaliação?',
-      part: 'reserva',
-      notes: [
-        '“As avaliações são de mulheres que se cadastraram na plataforma, e o retorno para a empresa é sempre agregado e anônimo, sem identificar ninguém. Moderação e verificação de vínculo estão no plano do piloto.”',
-        'Selo: “Nosso papel é orientativo, nunca fiscalizatório. Se a experiência piora, a empresa pode perder o selo. Casos graves são encaminhados a órgãos competentes.”',
-      ],
-      body: (
-        <Qa q="Como garantem avaliações verdadeiras, sem retaliação?">
-          <div className="cards two">
-            <section><h3>Retorno agregado e anônimo</h3><p>A empresa nunca vê quem respondeu.</p></section>
-            <section><h3>Selo pode ser perdido</h3><p>Se a experiência piora, o selo cai. Papel orientativo, não fiscalizatório.</p></section>
-            <section><h3>Moderação no piloto</h3><p>Verificação de vínculo e moderação estão no plano.</p></section>
-            <section><h3>Regra mínima</h3><p><Dado>nº mínimo de feedbacks antes de conceder o selo e revisão periódica.</Dado></p></section>
-          </div>
-        </Qa>
-      ),
-    },
-    {
-      id: 'q-lgpd',
-      title: 'Reserva · Privacidade e LGPD',
-      part: 'reserva',
-      notes: ['“Dado de saúde é sensível, então a regra é minimização: a plataforma não pede diagnóstico, ela decide o que mostrar, e a empresa só recebe resumos anônimos. O protótipo usa apenas dados fictícios.”'],
-      body: (
-        <Qa q="E a privacidade dos dados de deficiência?">
-          <ul className="pains">
-            <li>Minimização: a plataforma não pede diagnóstico.</li>
-            <li>Ela decide o que mostrar no perfil.</li>
-            <li>A empresa só recebe resumos anônimos.</li>
-            <li>O protótipo usa apenas dados fictícios.</li>
-          </ul>
-        </Qa>
-      ),
-    },
-    {
-      id: 'q-sustenta',
-      title: 'Reserva · Como se sustenta?',
-      part: 'reserva',
-      notes: [
-        '“O modelo ainda vai ser validado no piloto, e preferimos não chutar números. A hipótese é que a empresa, que tem a obrigação legal e o custo da rotatividade, seja quem financia.”',
-        'Confirmem com a equipe antes de dizer que é gratuito para as profissionais.',
-      ],
-      body: (
-        <Qa q="Como isso se sustenta?">
-          <ul className="pains">
-            <li>Modelo a validar no piloto, sem chutar números.</li>
-            <li>Hipótese: quem financia é a empresa, que tem a obrigação legal e o custo da rotatividade.</li>
-          </ul>
-          <p><span className="dado"><b>[DADO]</b> hipótese de receita da equipe (ex.: plano para empresas).</span></p>
-        </Qa>
-      ),
-    },
-    {
-      id: 'ia',
-      title: 'Uso de IA',
-      part: 'reserva',
-      tone: 'blue',
-      notes: ['“Usamos Claude e Gemini para estruturar a documentação, a ficha e o roteiro do pitch, e AntiGravity no desenvolvimento. Está declarado na Ficha da Solução.”'],
-      body: (
-        <div className="stack">
-          <Eyebrow>Transparência</Eyebrow>
-          <h2>Uso de IA declarado</h2>
-          <ul className="ia-list">
-            <li><strong>Claude e Gemini</strong><span>Documentação, Ficha da Solução, roteiro do pitch e código deste deck.</span></li>
-            <li><strong>AntiGravity</strong><span>Desenvolvimento do protótipo.</span></li>
-          </ul>
-          <p className="small">A equipe revisou e responde por todo o conteúdo, código e dados, inclusive o que foi gerado com IA.</p>
-        </div>
-      ),
-    },
-  ]
+  demo?: Demo
+  body?: ReactNode
 }
 
 const SLIDE_W = 1280
 const SLIDE_H = 720
 
-function readHash(total: number) {
+// Rotas relativas reais do app: funcionam em localhost e no deploy. Nunca apontam para /pitch.
+const DEMO_1: Demo = { src: '/?intro=0', title: 'Site do AcessaElas ao vivo: acesso e escolha de empresas' }
+const DEMO_2: Demo = { src: '/?aba=vagas&intro=0', title: 'Site do AcessaElas ao vivo: da vaga à permanência' }
+
+const Kicker = ({ children, pink }: { children: ReactNode; pink?: boolean }) => (
+  <p className={`kicker${pink ? ' pink' : ''}`}>{children}</p>
+)
+
+function Meter({ value, color, label }: { value: number; color: string; label: string }) {
+  const W = 280
+  const fillW = (W * value) / 100
+  return (
+    <svg className="meter" viewBox={`0 0 ${W} 38`} width={W} height="38" role="img" aria-label={label}>
+      <rect x="0" y="2" width={W} height="12" rx="6" fill="var(--neutral)" />
+      <rect className="meter-fill" x="0" y="2" width={fillW} height="12" rx="6" fill={color} />
+      <text className="meter-tick" x="0" y="32" textAnchor="start">0%</text>
+      <text className="meter-val" x={fillW} y="32" textAnchor="middle">{value}%</text>
+      <text className="meter-tick" x={W} y="32" textAnchor="end">100%</text>
+    </svg>
+  )
+}
+
+const Arrow = () => (
+  <svg className="arrow" viewBox="0 0 40 16" width="40" height="16" aria-hidden="true">
+    <path d="M1 8h34M28 2l7 6-7 6" fill="none" stroke="var(--blue)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+)
+
+const slides: Slide[] = [
+  {
+    id: 'abertura',
+    title: 'Abertura',
+    notes: [
+      'Slide de abertura antes de disparar o cronômetro de 3 minutos (aperte R para zerar ao começar).',
+      'Gancho rápido para entrar direto na história da Clara.',
+    ],
+    body: (
+      <div className="content impact">
+        <img src="/logo-acessa-elas.png" alt="Logo do AcessaElas" className="deck-logo" width={84} height={84} />
+        <span className="rule pink" aria-hidden="true" />
+        <div className="impact-text">
+          <h1 className="opening-phrase">
+            O talento existe.
+            <br />
+            O que falta é <span className="hl-pink">acesso</span> — e <span className="hl-blue">permanência</span>.
+          </h1>
+        </div>
+      </div>
+    ),
+  },
+  {
+    id: 'clara',
+    title: 'Clara Mendes',
+    foot: 'Persona fictícia baseada em escuta inicial e dados reais.',
+    notes: [
+      '“Conheça a Clara. Ela tem 32 anos, é designer e é uma mulher com deficiência. Tem formação e portfólio, mas hoje depende de indicações de conhecidos. Quando tenta vagas formais, esbarra em cadastros pouco acessíveis e no desconforto de explicar sua deficiência antes de ser avaliada pelo trabalho. Na única vez em que entrou por cota, foi contratada, mas não foi incluída: sem adaptações nem apoio, acabou saindo.”',
+    ],
+    body: (
+      <div className="content">
+        <section className="card persona pink persona-solo">
+          <h2>Clara Mendes</h2>
+          <p className="role">32 anos · Designer · Mulher com deficiência</p>
+          <ul>
+            <li><b>Sem visibilidade</b></li>
+            <li><b>Cadastros inacessíveis</b></li>
+            <li><b>Contratada, não incluída</b></li>
+          </ul>
+        </section>
+      </div>
+    ),
+  },
+  {
+    id: 'dados',
+    title: 'Dados',
+    foot: 'A Clara é fictícia. O cenário é real.',
+    notes: [
+      '“A Clara é fictícia. O cenário, infelizmente, não é. Segundo a 3ª edição do Radar da Inclusão, analisada pelo Meio & Mensagem (out/2026), o foco das empresas parou na contratação e falha nas etapas seguintes: 81% das mulheres cis com deficiência já enfrentaram preconceito ou discriminação no trabalho, e 56% afirmam não ter as mesmas oportunidades de desenvolvimento que seus colegas. Mesmo após mais de 33 anos, a Lei de Cotas abre a porta, mas não garante que ninguém fique.”',
+    ],
+    body: (
+      <div className="content">
+        <Kicker>Dados reais com fonte</Kicker>
+        <h2>Ela não está só.</h2>
+        <div className="grid three">
+          <section className="card stat">
+            <p className="big">81%</p>
+            <p className="stat-label">das mulheres cis com deficiência já enfrentaram preconceito ou discriminação no trabalho</p>
+            <Meter value={81} color="var(--blue)" label="81% das mulheres cis com deficiência já enfrentaram preconceito ou discriminação no trabalho" />
+            <p className="source">Meio &amp; Mensagem · Radar da Inclusão (10/2026)</p>
+          </section>
+          <section className="card stat">
+            <p className="big pink">56%</p>
+            <p className="stat-label">afirmam não ter as mesmas oportunidades de desenvolvimento que seus colegas</p>
+            <Meter value={56} color="var(--pink)" label="56% afirmam não ter as mesmas oportunidades de desenvolvimento que seus colegas" />
+            <p className="source">Meio &amp; Mensagem · Radar da Inclusão (10/2026)</p>
+          </section>
+          <section className="card stat">
+            <p className="big">+33 anos</p>
+            <p className="stat-label">de Lei de Cotas</p>
+            <div className="hbar-wrap" aria-hidden="true"><span className="hbar" /></div>
+            <p className="stat-quote">Abre a porta, não garante permanência.</p>
+            <p className="source">AgênciaGov (07/2024)</p>
+          </section>
+        </div>
+      </div>
+    ),
+  },
+  {
+    id: 'acessaelas',
+    title: 'AcessaElas',
+    foot: 'Equipe CTRL + ELAS',
+    notes: [
+      'Após apresentar os dados, revele o nome da plataforma como resposta a esse cenário antes de detalhar como ela funciona.',
+    ],
+    body: (
+      <div className="content cover">
+        <img src="/logo-acessa-elas.png" alt="Logo do AcessaElas" className="deck-logo lg" width={92} height={92} />
+        <Kicker>Hackathon Conectadas Brasília 2026 · Desafio 2: Acessibilidade</Kicker>
+        <h1>
+          AcessaElas<span className="dot">.</span>
+        </h1>
+        <p className="subtitle">Autonomia, visibilidade e permanência no trabalho.</p>
+      </div>
+    ),
+  },
+  {
+    id: 'solucao',
+    title: 'Antes e Agora',
+    notes: [
+      '“Antes do AcessaElas, a mulher com deficiência enfrenta cadastros inacessíveis, pedido de laudo logo na triagem, nenhuma transparência sobre a empresa e fica sozinha depois do sim. Agora, com o AcessaElas, ela tem acessibilidade nativa e perfil com privacidade LGPD sem pedido de diagnóstico, vê avaliações reais e o Selo Good to Work antes de se candidatar, e segue com comunidade e acompanhamento contínuo nos primeiros 90 dias. Vamos mostrar.”',
+    ],
+    body: (
+      <div className="content">
+        <Kicker>A plataforma</Kicker>
+        <h2>O que muda com o AcessaElas.</h2>
+        <div className="grid two compare-grid">
+          <section className="card compare before">
+            <p className="compare-tag">Antes · Sem a plataforma</p>
+            <h3>Barreiras em cada etapa</h3>
+            <ul className="compare-list">
+              <li><b>Cadastros inacessíveis</b> e pedido de laudo logo na triagem.</li>
+              <li><b>Sem transparência</b> sobre como a empresa realmente trata mulheres PcD.</li>
+              <li><b>Sozinha depois do sim</b>, sem adaptações nem acompanhamento.</li>
+            </ul>
+          </section>
+          <section className="card compare now">
+            <p className="compare-tag">Agora · Com o AcessaElas</p>
+            <h3>Acesso, rede e permanência</h3>
+            <ul className="compare-list">
+              <li><b>Acessibilidade nativa e perfil LGPD</b> — vagas sem pedir diagnóstico.</li>
+              <li><b>Empresas avaliadas por quem viveu</b> e Selo Good to Work.</li>
+              <li><b>Comunidade e acompanhamento</b> — rede de apoio e check-ins de 90 dias.</li>
+            </ul>
+          </section>
+        </div>
+      </div>
+    ),
+  },
+  {
+    id: 'impacto-1',
+    title: 'Impacto 1',
+    notes: ['Transição rápida (~2s) para o site ao vivo — Parte 1.'],
+    body: (
+      <div className="content impact">
+        <span className="rule pink" aria-hidden="true" />
+        <div className="impact-text">
+          <Kicker>Demo ao vivo · Parte 1</Kicker>
+          <h2 className="phrase">
+            <span className="hl-blue">Autonomia</span> para acessar.
+            <br />
+            <span className="hl-pink">Transparência</span> para escolher.
+          </h2>
+        </div>
+      </div>
+    ),
+  },
+  {
+    id: 'demo-1',
+    title: 'Site ao vivo 1 · Acesso e escolha',
+    enter: 'side',
+    demo: DEMO_1,
+    notes: [
+      '“Antes de tudo, a plataforma se adapta a ela: três temas visuais, tamanho de letra, leitura em voz alta e navegação completa pelo teclado. Com autonomia, a Clara explora como cada empresa trata mulheres com deficiência pelas avaliações de quem já trabalhou lá. O selo Good to Work não é autodeclarado — a empresa só conquista e mantém o selo pelos feedbacks reais das profissionais.”',
+      'Roteiro: botão de acessibilidade na lateral → perfil “Baixa visão” → Explorar empresas → Ateliê Horizonte → avaliações → Selo Good to Work.',
+      'Depois de clicar no site, as setas do teclado ficam com o site. Use a pílula no canto inferior direito (→) para avançar.',
+    ],
+  },
+  {
+    id: 'impacto-2',
+    title: 'Impacto 2',
+    notes: ['Transição rápida (~2s) para o site ao vivo — Parte 2.'],
+    body: (
+      <div className="content impact">
+        <span className="rule blue" aria-hidden="true" />
+        <div className="impact-text">
+          <Kicker pink>Demo ao vivo · Parte 2</Kicker>
+          <h2 className="phrase">
+            Avaliada pelo <span className="hl-pink">talento</span>.
+            <br />
+            Acolhida para <span className="hl-blue">ficar</span>.
+          </h2>
+        </div>
+      </div>
+    ),
+  },
+  {
+    id: 'demo-2',
+    title: 'Site ao vivo 2 · Da vaga à permanência',
+    enter: 'side',
+    demo: DEMO_2,
+    notes: [
+      '“Aqui ela encontra a vaga de designer do Ateliê Horizonte: mostra tarefas, formato e adaptações, sem pedir laudo. Ela se candidata passo a passo e escolhe o que quer revelar. E, depois de contratada, não fica sozinha: conta com duas madrinhas — uma interna para as adaptações do dia a dia e uma externa, da comunidade, para escuta confidencial. Na semana 1, no mês 1 e no mês 3, faz check-ins privados que só ela vê.”',
+      'Roteiro: vaga “Designer gráfica · Ateliê Horizonte” → Começar candidatura → passo 1 e 2 → Acompanhar contratação → check-in e madrinhas.',
+      'Se algo travar: ↻ recarrega a demo; ↗ abre o site em nova aba.',
+    ],
+  },
+  {
+    id: 'diferencial',
+    title: 'Diferencial',
+    notes: [
+      '“Portais de vagas param na contratação. O AcessaElas continua depois dela, num ciclo de 3 passos: os check-ins privados dos primeiros 90 dias geram um resumo anônimo para a empresa sem expor ninguém — e são esses feedbacks reais que definem se ela conquista e mantém o selo Good to Work.”',
+    ],
+    body: (
+      <div className="content">
+        <Kicker>Diferencial</Kicker>
+        <h2 className="h2-tight">Portais param na vaga. Nós construímos permanência.</h2>
+        <ol className="cycle">
+          <li className="card">
+            <span className="cycle-num">01</span>
+            <strong>Check-in privado</strong>
+            <p>Nos primeiros 90 dias, ela registra como está a adaptação. Só ela vê.</p>
+          </li>
+          <li className="link" aria-hidden="true"><Arrow /></li>
+          <li className="card">
+            <span className="cycle-num">02</span>
+            <strong>Resumo anônimo</strong>
+            <p>Os relatos viram alertas agregados para a empresa, sem expor ninguém.</p>
+          </li>
+          <li className="link" aria-hidden="true"><Arrow /></li>
+          <li className="card">
+            <span className="cycle-num">03</span>
+            <strong>Selo Good to Work</strong>
+            <p>Não é autodeclarado: a empresa só mantém o selo com feedbacks reais.</p>
+          </li>
+        </ol>
+      </div>
+    ),
+  },
+  {
+    id: 'fechamento',
+    title: 'Fechamento',
+    tone: 'deep',
+    foot: 'AcessaElas · Equipe CTRL + ELAS · Hackathon Conectadas Brasília 2026',
+    notes: [
+      'Diga a frase com calma, pause e agradeça: “Obrigada.”',
+      'Avance para o último slide se quiser mostrar os papéis da equipe durante as perguntas.',
+    ],
+    body: (
+      <div className="content closing">
+        <h2 className="phrase">Nenhuma ideia precisa ser inovadora — mas sempre precisa impactar pessoas.</h2>
+        <span className="rule pink" aria-hidden="true" />
+        <p className="closing-sub">
+          Seu talento merece espaço.
+          <br />
+          Sua história merece oportunidades.
+        </p>
+      </div>
+    ),
+  },
+  {
+    id: 'equipe',
+    title: 'Equipe CTRL + ELAS',
+    foot: 'Hackathon Conectadas Brasília 2026 · Desafio 2: Acessibilidade',
+    notes: [
+      'Apresente rapidamente o papel de cada integrante caso a banca pergunte ou ao encerrar.',
+    ],
+    body: (
+      <div className="content">
+        <Kicker>Equipe CTRL + ELAS</Kicker>
+        <h2>Quem construiu o AcessaElas.</h2>
+        <div className="grid two team-grid">
+          <section className="card member blue">
+            <h3>Amanda Weiler</h3>
+            <p className="member-role">Full-Stack, Arquitetura & Acessibilidade</p>
+            <p>Arquitetura da plataforma, painel de acessibilidade, explorar empresas e Selo Good to Work.</p>
+          </section>
+          <section className="card member pink">
+            <h3>Grazielly Sabino</h3>
+            <p className="member-role">Front-end, Comunidade & Permanência</p>
+            <p>Comunidade, perfil com privacidade LGPD, rede de madrinhas e acompanhamento de 90 dias.</p>
+          </section>
+          <section className="card member pink">
+            <h3>Ana Júlia Alemar de Souza</h3>
+            <p className="member-role">Front-end & Oportunidades</p>
+            <p>Fluxo de vagas sem pedido de diagnóstico, filtros de oportunidades e painel da empresa.</p>
+          </section>
+          <section className="card member blue">
+            <h3>Ramyne Pessoa</h3>
+            <p className="member-role">Pesquisa & Pitch</p>
+            <p>Levantamento de dados reais, construção da narrativa de inclusão e apresentação do pitch.</p>
+          </section>
+        </div>
+      </div>
+    ),
+  },
+]
+
+const total = slides.length
+const pad = (n: number) => String(n).padStart(2, '0')
+
+function readHash() {
   const n = parseInt(window.location.hash.replace('#', ''), 10)
   return Number.isFinite(n) ? Math.min(Math.max(n - 1, 0), total - 1) : 0
 }
 
 function fmt(ms: number) {
-  const s = Math.floor(ms / 1000)
+  const s = Math.max(0, Math.floor(ms / 1000))
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
+}
+
+function LiveSite({
+  demo,
+  mounted,
+  active,
+  reloadKey,
+  onStep,
+  onReload,
+}: {
+  demo: Demo
+  mounted: boolean
+  active: boolean
+  reloadKey: number
+  onStep: (delta: number) => void
+  onReload: () => void
+}) {
+  const frame = useRef<HTMLIFrameElement>(null)
+
+  // Passadores de slide enviam PageUp/PageDown: seguem trocando slide mesmo com o foco no site.
+  const attach = () => {
+    try {
+      frame.current?.contentWindow?.addEventListener('keydown', (e: KeyboardEvent) => {
+        if (e.key === 'PageDown') { e.preventDefault(); onStep(1) }
+        if (e.key === 'PageUp') { e.preventDefault(); onStep(-1) }
+      })
+    } catch {
+      /* origem diferente: ignora */
+    }
+  }
+
+  // Ao sair do slide, para qualquer leitura em voz alta que a demo tenha iniciado.
+  useEffect(() => {
+    if (active) return
+    try { frame.current?.contentWindow?.speechSynthesis?.cancel() } catch { /* ignora */ }
+  }, [active])
+
+  return (
+    <>
+      {mounted && (
+        <iframe
+          key={reloadKey}
+          ref={frame}
+          className="live"
+          src={demo.src}
+          title={demo.title}
+          onLoad={attach}
+          tabIndex={active ? 0 : -1}
+        />
+      )}
+      <div className="demo-pill" role="toolbar" aria-label="Controles da demonstração">
+        <button type="button" onClick={() => onStep(-1)} aria-label="Slide anterior" title="Slide anterior">←</button>
+        <button type="button" onClick={onReload} aria-label="Recarregar a demonstração" title="Recarregar a demo">↻</button>
+        <button
+          type="button"
+          onClick={() => window.open(demo.src, '_blank', 'noopener')}
+          aria-label="Abrir a demonstração em nova aba"
+          title="Abrir em nova aba (plano B)"
+        >
+          ↗
+        </button>
+        <button type="button" onClick={() => onStep(1)} aria-label="Próximo slide" title="Próximo slide">→</button>
+      </div>
+    </>
+  )
 }
 
 export default function PitchDeck() {
   const [index, setIndex] = useState(0)
   const [notes, setNotes] = useState(false)
   const [scale, setScale] = useState(1)
-  const [demoLoaded, setDemoLoaded] = useState(false)
+  const [embedded, setEmbedded] = useState(false)
+  const [reloads, setReloads] = useState<Record<string, number>>({})
   const [startedAt, setStartedAt] = useState<number | null>(null)
   const [now, setNow] = useState(0)
   const viewport = useRef<HTMLDivElement>(null)
-  const slides = buildSlides(demoLoaded)
-  const total = slides.length
+  const indexRef = useRef(0)
+  indexRef.current = index
   const slide = slides[index]
-  const demoIndex = slides.findIndex((s) => s.id === 'demo')
 
-  const go = useCallback(
-    (next: number) => {
-      const i = Math.min(Math.max(next, 0), total - 1)
-      setIndex(i)
-      setStartedAt((t) => t ?? Date.now())
-      window.history.replaceState(null, '', `#${i + 1}`)
-    },
-    [total],
-  )
+  const go = useCallback((next: number) => {
+    const i = Math.min(Math.max(next, 0), total - 1)
+    // Tira o foco de dentro do site embutido para o teclado voltar ao deck.
+    if (document.activeElement instanceof HTMLIFrameElement) document.activeElement.blur()
+    setIndex(i)
+    // O cronômetro dispara ao sair da capa (ou com R).
+    if (i > 0) setStartedAt((t) => t ?? Date.now())
+    window.history.replaceState(null, '', `#${i + 1}`)
+  }, [])
+  const step = useCallback((delta: number) => go(indexRef.current + delta), [go])
+
+  // Nunca abrir o deck dentro dele mesmo.
+  useEffect(() => {
+    if (window.self !== window.top) setEmbedded(true)
+  }, [])
 
   useEffect(() => {
-    const sync = () => setIndex(readHash(total))
+    const sync = () => setIndex(readHash())
     sync()
     window.addEventListener('hashchange', sync)
     return () => window.removeEventListener('hashchange', sync)
-  }, [total])
-
-  useEffect(() => {
-    if (index >= demoIndex - 1) setDemoLoaded(true)
-  }, [index, demoIndex])
+  }, [])
 
   useEffect(() => {
     const el = viewport.current
@@ -445,17 +473,17 @@ export default function PitchDeck() {
         case 'ArrowRight':
         case 'PageDown':
           e.preventDefault()
-          go(index + 1)
+          step(1)
           break
         case ' ':
           if (onControl) return
           e.preventDefault()
-          go(e.shiftKey ? index - 1 : index + 1)
+          step(e.shiftKey ? -1 : 1)
           break
         case 'ArrowLeft':
         case 'PageUp':
           e.preventDefault()
-          go(index - 1)
+          step(-1)
           break
         case 'Home':
           e.preventDefault()
@@ -483,10 +511,14 @@ export default function PitchDeck() {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [go, index, total])
+  }, [go, step])
+
+  if (embedded) {
+    return <p style={{ padding: 24 }}>O deck do pitch não pode ser aberto dentro dele mesmo.</p>
+  }
 
   const next = slides[index + 1]
-  const stageCount = slides.filter((s) => s.part === 'palco').length
+  const onDemo = !!slide.demo
 
   return (
     <div className={`pitch${notes ? ' with-notes' : ''}`}>
@@ -498,46 +530,76 @@ export default function PitchDeck() {
           className="stage"
           style={{ width: SLIDE_W, height: SLIDE_H, transform: `translate(-50%, -50%) scale(${scale})` }}
         >
-          {slides.map((s, i) => (
-            <section
-              key={s.id}
-              className={`slide tone-${s.tone ?? 'light'}${i === index ? ' active' : ''}`}
-              hidden={i !== index}
-              aria-hidden={i !== index}
-              inert={i !== index}
-              aria-roledescription="slide"
-              aria-label={`${i + 1} de ${total}: ${s.title}`}
-            >
-              {s.body}
-              {s.part === 'reserva' && <span className="badge">Reserva</span>}
-            </section>
-          ))}
+          {slides.map((s, i) => {
+            const active = i === index
+            return (
+              <section
+                key={s.id}
+                className={`slide tone-${s.tone ?? 'light'}${s.demo ? ' demo-slide' : ''}${s.enter === 'side' ? ' side' : ''}${active ? ' active' : ''}`}
+                hidden={!active}
+                aria-hidden={!active}
+                inert={!active}
+                aria-roledescription="slide"
+                aria-label={`${i + 1} de ${total}: ${s.title}`}
+              >
+                {s.demo ? (
+                  <LiveSite
+                    demo={s.demo}
+                    // Pré-carrega no slide de impacto anterior; só fica interativo quando ativo.
+                    mounted={index === i || index === i - 1}
+                    active={active}
+                    reloadKey={reloads[s.id] ?? 0}
+                    onStep={step}
+                    onReload={() => setReloads((r) => ({ ...r, [s.id]: (r[s.id] ?? 0) + 1 }))}
+                  />
+                ) : (
+                  <>
+                    {s.body}
+                    {s.foot && <p className="foot">{s.foot}</p>}
+                    <p className="num" aria-hidden="true">
+                      {pad(i + 1)} / {pad(total)}
+                    </p>
+                  </>
+                )}
+              </section>
+            )
+          })}
+          {/* Fio de progresso: linha fina que atravessa o deck e avança a cada slide. */}
+          <div
+            className={`thread${slide.tone === 'deep' ? ' on-deep' : ''}`}
+            aria-hidden="true"
+            style={{ '--p': index / (total - 1) } as CSSProperties}
+          >
+            <span className="thread-fill" />
+            <span className="thread-dot" />
+          </div>
         </div>
       </div>
 
-      <nav className="controls" aria-label="Navegação dos slides">
-        <button type="button" onClick={() => go(index - 1)} disabled={index === 0} aria-label="Slide anterior">
-          ←
-        </button>
-        <span aria-hidden="true">
-          {index + 1} / {total}
-        </span>
-        <button type="button" onClick={() => go(index + 1)} disabled={index === total - 1} aria-label="Próximo slide">
-          →
-        </button>
-        <button type="button" onClick={() => setNotes((v) => !v)} aria-pressed={notes} aria-label="Notas do apresentador (N)">
-          N
-        </button>
-      </nav>
+      {!onDemo && (
+        <nav className="controls" aria-label="Navegação dos slides">
+          <button type="button" onClick={() => step(-1)} disabled={index === 0} aria-label="Slide anterior">
+            ←
+          </button>
+          <span aria-hidden="true">
+            {pad(index + 1)} / {pad(total)}
+          </span>
+          <button type="button" onClick={() => step(1)} disabled={index === total - 1} aria-label="Próximo slide">
+            →
+          </button>
+          <button type="button" onClick={() => setNotes((v) => !v)} aria-pressed={notes} aria-label="Notas do apresentador (N)">
+            N
+          </button>
+        </nav>
+      )}
 
       {notes && (
         <aside className="notes" aria-label="Notas do apresentador">
           <div className="notes-head">
             <strong>
-              {index + 1}/{total} · {slide.title}
+              {pad(index + 1)} / {pad(total)} · {slide.title}
             </strong>
-            <span>{slide.part === 'palco' ? `Tempo previsto: ${slide.time ?? '—'}` : 'Slide de reserva'}</span>
-            <span>Cronômetro: {startedAt === null ? '0:00' : fmt(now - startedAt)} (R zera)</span>
+            <span>Cronômetro: {startedAt === null ? '0:00' : fmt(now - startedAt)} / 3:00 (R zera)</span>
             <label>
               Ir para{' '}
               <select value={index} onChange={(e) => go(Number(e.target.value))}>
@@ -555,7 +617,7 @@ export default function PitchDeck() {
             ))}
           </div>
           <p className="notes-foot">
-            Próximo: {next ? next.title : 'fim'} · Palco: slides 1 a {stageCount} (3:00) · ←/→ trocar · N notas · F tela cheia
+            Próximo: {next ? next.title : 'fim'} · ←/→ trocar · N notas · F tela cheia · na demo, use a pílula ← ↻ ↗ →
           </p>
         </aside>
       )}
