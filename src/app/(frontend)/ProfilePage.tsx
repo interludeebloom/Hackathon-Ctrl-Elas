@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { Profile } from './people'
 import { seed } from './Feed'
-import { box, button, field, heading, initials, notice, primary, share } from './ui'
+import { box, button, field, heading, initials, primary, share } from './ui'
 
 const editable = [['name','Nome'],['title','Título profissional'],['about','Sobre'],['company','Empresa ou atuação atual'],['city','Cidade e estado'],['area','Área profissional'],['experience','Experiências (uma por linha)'],['education','Formação (uma por linha)'],['skills','Habilidades (separe por vírgulas)'],['portfolio','Portfólio'],['achievements','Conquistas'],['interests','Interesses']] as const
 const long = ['about','experience','education','portfolio','achievements']
@@ -26,7 +26,6 @@ export default function ProfilePage({profile:p,save,unread,hasMentor,go}:{profil
   const list = (value:string) => lines(value).length ? <ul className="divide-y divide-[var(--soft)]">{lines(value).map(x=><li key={x} className="py-3 first:pt-0 last:pb-0">{x}</li>)}</ul> : <p className="text-[var(--muted)]">Ainda não preenchido.</p>
 
   return <div className="mx-auto grid w-full max-w-3xl grid-cols-[minmax(0,1fr)] gap-4">
-    <p className={notice}>Perfil fictício de demonstração. As alterações somem ao recarregar. Não use dados reais.</p>
     <section aria-label="Identificação" className="overflow-hidden rounded-2xl border border-[var(--soft)] bg-[var(--surface)]">
       <div className="relative h-36 bg-[var(--blue-soft)] sm:h-48">
         {p.cover&&<img src={p.cover} alt="Capa do perfil" className="size-full object-cover"/>}
@@ -64,6 +63,15 @@ export default function ProfilePage({profile:p,save,unread,hasMentor,go}:{profil
       <div className="flex flex-wrap gap-2">{panel!=='more'&&panel!=='improve'&&<button className={primary}>Salvar</button>}<button type="button" className={button} onClick={()=>setPanel('')}>Fechar</button></div>
     </form>}
 
+    <section aria-labelledby="pos-contratacao" className="grid gap-4 rounded-3xl border-4 border-[var(--care)] bg-[var(--care-soft)] p-5 sm:p-7">
+      <div className="flex flex-wrap items-center gap-4">
+        <span aria-hidden="true" className="grid size-16 shrink-0 place-items-center rounded-full bg-[var(--care)] text-[var(--on)]"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round"><path d="M12 21s-7-4.4-9-9.2C1.6 8 4 5 7 5c2 0 3.4 1 5 3 1.6-2 3-3 5-3 3 0 5.4 3 4 6.8C19 16.6 12 21 12 21z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg></span>
+        <div className="grid flex-1 gap-1"><p className="w-fit rounded-full bg-[var(--care)] px-3 py-1 text-[.8em] font-bold uppercase tracking-wider text-[var(--on)]">Importante</p><h2 id="pos-contratacao" className="text-[1.5em] font-bold leading-tight text-[var(--care)] sm:text-[1.8em]">Acompanhamento após a contratação</h2></div>
+      </div>
+      <p className="text-[1.05em]">Conseguiu a vaga? Conte como está sendo a sua chegada: se a empresa cumpriu as adaptações combinadas e se você se sente acolhida. Os check-ins da primeira semana, do primeiro mês e do terceiro mês ajudam a garantir que a inclusão continue depois da contratação.</p>
+      <button className="min-h-12 justify-self-start rounded-full bg-[var(--care)] px-7 text-[1.05em] font-bold text-[var(--on)] hover:brightness-110" onClick={()=>go('Acompanhamento')}>Abrir meu acompanhamento <span aria-hidden="true">→</span></button>
+    </section>
+
     <button className="flex flex-wrap items-center gap-4 rounded-2xl bg-[#87445f] p-5 text-left text-white" onClick={()=>go('Madrinha')}>
       <svg aria-hidden="true" viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round"><path d="M4 5h16v11H9l-5 4zM8 9h8M8 12h5"/></svg>
       <span className="grid flex-1 gap-1"><span className="text-[1.3em] font-bold">Minha madrinha</span><span>Converse com sua madrinha e receba apoio na sua trajetória profissional.</span></span>
@@ -79,6 +87,6 @@ export default function ProfilePage({profile:p,save,unread,hasMentor,go}:{profil
     {card('Portfólio',list(p.portfolio))}
     {card('Conquistas',list(p.achievements))}
         {p.extra.map(x=>card(x.title,<p className="whitespace-pre-line">{x.text}</p>))}
-    <div className="flex flex-wrap gap-2"><button className={button} onClick={()=>go('Indicações')}>Indique e fortaleça</button><button className={button} onClick={()=>go('Acompanhamento')}>Acompanhamento após contratação</button></div>
+    <div className="flex flex-wrap gap-2"><button className={button} onClick={()=>go('Indicações')}>Indique e fortaleça</button></div>
   </div>
 }
