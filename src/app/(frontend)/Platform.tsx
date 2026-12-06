@@ -94,7 +94,7 @@ export default function App() {
         <button className="flex min-h-11 items-center gap-3 text-[1.3em] font-bold tracking-tight" onClick={()=>go('Início')}><Logo/><span>Acessa <span className="text-[var(--accent)]">Elas</span></span></button>
         <nav id="menu" tabIndex={-1} aria-label="Principal" className="flex flex-wrap items-center gap-1">
           {nav.map(([id,label])=><button key={id} className={`min-h-11 rounded-full px-4 font-bold hover:bg-[var(--tint)] ${view===id?'bg-[var(--tint)] text-[var(--accent)] underline underline-offset-4':''}`} aria-current={view===id?'page':undefined} onClick={()=>go(id)}>{label}</button>)}
-          <button className={`${primary} ml-1`} aria-current={view==='Entrar'?'page':undefined} onClick={()=>go('Entrar')}>Entrar / Cadastrar</button>
+          <button className={`${primary} ml-1 bg-[var(--rose)]!`} aria-current={view==='Entrar'?'page':undefined} onClick={()=>go('Entrar')}>Entrar / Cadastrar</button>
         </nav>
       </div>
     </header>
