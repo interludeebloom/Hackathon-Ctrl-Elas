@@ -28,10 +28,11 @@ Referência observada: https://vivecomunidade.com.br (medida em navegador automa
 - Ao rolar, os títulos de seção sobem 24px e aparecem com fade, em 0,6s.
 - Ao rolar, os cards e itens de lista sobem 20px e aparecem com fade, um após o outro (intervalo de 0,08s), em 0,4s.
 - Ao rolar, o cabeçalho ganha uma sombra, em 0,3s.
+- Em "Como funciona", uma linha rosa se desenha conforme a rolagem, ligando os quatro passos de forma suave. Cada número se preenche quando a linha chega nele. Com movimento reduzido ou animações bloqueadas, ela aparece inteira.
 - Ao trocar de página, o título aparece com o mesmo movimento do topo.
 - Ao passar o mouse, os botões sobem 1px em 0,2s.
 - Ao passar o mouse, os cards de empresas, vagas e madrinhas sobem 4px e ganham sombra, em 0,25s.
-- Ao passar o mouse, a seta de "Acessar" anda 4px em 0,2s.
+- Ao passar o mouse, a seta dos botões de "Como funciona" anda 4px em 0,2s.
 - Ao passar o mouse, os atalhos de acessibilidade ampliam 6% em 0,2s.
 
 ## 3. O que ficou de fora, e por quê
