@@ -16,7 +16,7 @@ import Signup from './Signup'
 import useMotion from './useMotion'
 import Intro from './Intro'
 import HowItWorks from './HowItWorks'
-import { exampleJobs, exampleProfile, mentors, type Job } from './people'
+import { exampleJobs, exampleProfile, mentors, type Job, type Mentor } from './people'
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 
 const button = 'min-h-11 rounded-full border border-[var(--line)] bg-[var(--surface)] px-5 py-2 font-bold transition-colors hover:bg-[var(--tint)]'
@@ -37,7 +37,7 @@ const pages: Record<string,string[]> = {
   'Privacidade':['Esta prévia não tem contas nem envia o que você digita. As alterações somem ao recarregar a página.','Informações sobre deficiência são dados sensíveis: serão sempre opcionais e não aparecerão no perfil público automaticamente.','A política de privacidade completa ainda será redigida.'],
   'Termos de uso':['Este é um protótipo de demonstração. Empresas, pessoas, vagas e avaliações são fictícias.','Os termos de uso completos ainda serão redigidos.'],
 }
-const titles: Record<string,string> = {Feed:'Comunidade Acessa Elas',Vagas:'Oportunidades',Empresas:'Conheça as empresas por trás das oportunidades.',Acompanhamento:'Acompanhamento',Madrinha:'Minha madrinha',Madrinhas:'Encontre uma madrinha',Indicações:'Indique e fortaleça.',Sobre:'Sobre o Acessa Elas',Entrar:'Entrar ou cadastrar',Empresa:'Publicar vaga'}
+const titles: Record<string,string> = {Feed:'Comunidade Acessa Elas',Vagas:'Oportunidades',Empresas:'Conheça as empresas por trás das oportunidades.',Acompanhamento:'Acompanhamento',Madrinha:'Minhas madrinhas',Madrinhas:'Encontre uma madrinha',Indicações:'Indique e fortaleça.',Sobre:'Sobre o Acessa Elas',Entrar:'Entrar ou cadastrar',Empresa:'Publicar vaga'}
 
 function Field({label,value,change}: {label:string;value:string;change:(v:string)=>void}) {
   return <label className="grid gap-1 font-semibold">{label}<input required className={field} value={value} onChange={e=>change(e.target.value)}/></label>
@@ -45,6 +45,7 @@ function Field({label,value,change}: {label:string;value:string;change:(v:string
 function Choice({label,value,options,change}: {label:string;value:string;options:string[];change:(v:string)=>void}) {
   return <label className="grid gap-1 font-semibold">{label}<select className={field} value={value} onChange={e=>change(e.target.value)}>{options.map(o=><option key={o}>{o}</option>)}</select></label>
 }
+const companyMentorName = 'Paula Nunes'
 function Actions({children}:{children:ReactNode}) { return <div className="flex flex-wrap gap-3">{children}</div> }
 
 export default function App() {
@@ -55,8 +56,11 @@ export default function App() {
   const [status,setStatus]=useState('')
   const [profile,setProfile]=useState(exampleProfile)
   const [mentorName,setMentorName]=useState(mentors[0].name)
-  const [chats,setChats]=useState<Record<string,Message[]>>({[mentors[0].name]:[{mine:false,text:'Oi, Larissa! Como foi sua semana?'},{mine:false,text:'Se quiser, podemos revisar seu portfólio juntas.'}]})
+  const [chats,setChats]=useState<Record<string,Message[]>>({[mentors[0].name]:[{mine:false,text:'Oi, Larissa! Como foi sua semana?'},{mine:false,text:'Se quiser, podemos revisar seu portfólio juntas.'}],[companyMentorName]:[{mine:false,text:'Oi, Larissa! Aqui é a Paula, sua madrinha no Estúdio Maré. Seja bem-vinda!'}]})
   const [unread,setUnread]=useState(2)
+  const [unreadCompany,setUnreadCompany]=useState(1)
+  const [hasCompanyMentor,setHasCompanyMentor]=useState(true)
+  const [chatWith,setChatWith]=useState<'comunidade'|'empresa'>('comunidade')
   const [applyStep,setApplyStep]=useState(0)
   const [application,setApplication]=useState('')
   const [applied,setApplied]=useState(false)
@@ -78,12 +82,16 @@ export default function App() {
   function focus(){requestAnimationFrame(()=>document.getElementById('conteudo')?.focus())}
   function openAccess(){document.querySelector<HTMLButtonElement>('[aria-label="Abrir painel de acessibilidade"]')?.click()}
   function jumpTo(id:string){if(view!=='Início')go('Início');setTimeout(()=>{const el=document.getElementById(id);el?.scrollIntoView();el?.focus({preventScroll:true})},60)}
-  function go(next:string){setStatus('');if(next!==view)setHistory([...history,next]);if(next==='Madrinha')setUnread(0);focus()}
+  function go(next:string){setStatus('');if(next!==view)setHistory([...history,next]);focus()}
+  function openChat(role:'comunidade'|'empresa'){setChatWith(role);go('Madrinha')}
   function back(){setStatus('');setHistory(history.slice(0,-1));focus()}
   const openJob=(j:Job)=>{setJob(j);setApplyStep(0);setApplied(false);setApplication('');go('Vaga')}
   const applyJob=(j:Job)=>{setJob(j);setApplyStep(0);setApplied(false);setApplication('');go('Candidatura')}
   useMotion(view,access.attrs.split(' ').includes('still'))
   const mentor=mentors.find(m=>m.name===mentorName)
+  const base=mentors.find(m=>m.name===companyMentorName)
+  const companyMentor:Mentor|undefined=hasCompanyMentor&&base?{...base,area:'Madrinha da empresa · Estúdio Maré (fictício)',bio:'Apresenta a equipe e encaminha pedidos de adaptação.'}:undefined
+  useEffect(()=>{if(view!=='Madrinha')return;if(chatWith==='empresa')setUnreadCompany(0);else setUnread(0)},[view,chatWith])
   const heading=view==='Vaga'?job.title:view==='Página da empresa'?company.name:view==='Selo'?'Selo Good to Work — Acessa Elas':titles[view]??view
   useEffect(()=>{document.title=view==='Início'?'Acessa Elas':`${heading} · Acessa Elas`},[view,heading])
   return <div lang="pt-BR" data-theme="claro" data-access={access.attrs} style={access.vars} className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
@@ -134,11 +142,16 @@ export default function App() {
       {view==='Página da empresa'&&<CompanyPage key={company.name} company={company} jobs={jobs.filter(j=>j.company===company.name)} openJob={openJob} seal={()=>go('Selo')} pending={pending[company.name]??[]} submit={r=>setPending(p=>({...p,[company.name]:[...(p[company.name]??[]),r]}))}/>}
       {view==='Selo'&&<SealPage/>}
       {pages[view]&&<section className={`${panel} grid max-w-2xl gap-4`}>{pages[view].map(t=><p key={t}>{t}</p>)}</section>}
-      {view==='Meu perfil'&&<ProfilePage profile={profile} save={setProfile} unread={unread} mentor={mentor} go={go}/>}
+      {view==='Meu perfil'&&<ProfilePage profile={profile} save={setProfile} madrinhas={[{role:'comunidade',label:'Madrinha da comunidade',mentor,unread},{role:'empresa',label:'Madrinha da empresa',mentor:companyMentor,unread:unreadCompany}]} openChat={openChat} go={go}/>}
       <Opportunities active={view==='Vagas'} jobs={jobs} profile={profile} open={openJob} apply={applyJob} editProfile={()=>go('Meu perfil')} publish={()=>go('Empresa')}/>
-      {view==='Madrinha'&&<Chat key={mentorName} mentor={mentor} messages={chats[mentorName]??[]} send={m=>setChats(c=>({...c,[mentorName]:[...(c[mentorName]??[]),m]}))} find={()=>go('Madrinhas')} leave={()=>{setMentorName('');setUnread(0)}}/>}
-      {view==='Madrinhas'&&<Mentors current={mentorName} choose={n=>{setMentorName(n);go('Madrinha')}}/>}
-      <div hidden={view!=='Entrar'}><Signup go={go} profile={profile} finishCompany={name=>{go('Empresa');setStatus(`Cadastro da empresa ${name} concluído (exemplo). Agora você pode publicar uma vaga.`)}} finish={p=>{setProfile(p);setMentorName('');setUnread(0);setChats({});go('Meu perfil');setStatus('Cadastro simulado concluído. Nada foi enviado.')}}/></div>
+      {view==='Madrinha'&&<div className="grid max-w-3xl gap-5">
+        <div role="group" aria-label="Escolha com qual madrinha conversar" className="grid gap-3 sm:grid-cols-2">{([['comunidade','Madrinha da comunidade',mentor,unread],['empresa','Madrinha da empresa',companyMentor,unreadCompany]] as const).map(([role,label,m,n])=><button key={role} type="button" aria-pressed={chatWith===role} onClick={()=>setChatWith(role)} className={`grid content-start gap-1 rounded-2xl border-2 p-4 text-left ${role==='empresa'?(chatWith===role?'border-[var(--blue)] bg-[var(--blue)] text-[var(--on)]':'border-[var(--blue)] bg-[var(--surface)] text-[var(--blue)]'):(chatWith===role?'border-[var(--rose)] bg-[var(--rose)] text-[var(--on)]':'border-[var(--rose)] bg-[var(--surface)] text-[var(--rose)]')}`}><span className="text-[.85em] font-bold uppercase tracking-wider">{label}</span><span className="text-[1.15em] font-bold">{m?m.name:'Ainda não tenho'}</span>{!!m&&n>0&&<span className="w-fit rounded-full bg-white px-3 py-0.5 text-[.85em] font-bold text-[#243247]">{n} {n===1?'mensagem nova':'mensagens novas'}</span>}</button>)}</div>
+        {chatWith==='empresa'
+          ?<Chat key="empresa" fixed mentor={companyMentor} messages={chats[companyMentorName]??[]} send={m=>setChats(c=>({...c,[companyMentorName]:[...(c[companyMentorName]??[]),m]}))} find={()=>{}} leave={()=>{}}/>
+          :<Chat key={`comunidade-${mentorName}`} mentor={mentor} messages={chats[mentorName]??[]} send={m=>setChats(c=>({...c,[mentorName]:[...(c[mentorName]??[]),m]}))} find={()=>go('Madrinhas')} leave={()=>{setMentorName('');setUnread(0)}}/>}
+      </div>}
+      {view==='Madrinhas'&&<Mentors current={mentorName} exclude={hasCompanyMentor?companyMentorName:undefined} choose={n=>{setMentorName(n);setChatWith('comunidade');go('Madrinha')}}/>}
+      <div hidden={view!=='Entrar'}><Signup go={go} profile={profile} finishCompany={name=>{go('Empresa');setStatus(`Cadastro da empresa ${name} concluído (exemplo). Agora você pode publicar uma vaga.`)}} finish={p=>{setProfile(p);setMentorName('');setUnread(0);setUnreadCompany(0);setHasCompanyMentor(false);setChats({});go('Meu perfil');setStatus('Cadastro simulado concluído. Nada foi enviado.')}}/></div>
       {['Vaga','Candidatura'].includes(view)&&<section aria-label="Etapas da jornada" className="rounded-xl bg-[var(--tint)] p-3"><ol className="flex flex-wrap gap-x-5 gap-y-2">{['Vaga','Candidatura'].map((step,i)=><li key={step} aria-current={view===step?'step':undefined} className={view===step?'font-bold underline underline-offset-4':''}>{i+1}. {step}</li>)}</ol></section>}
       {view==='Vaga'&&<section className={`${panel} grid max-w-2xl gap-4`}><p className="font-bold">{job.company}</p>{sealOf(job.company)==='Selo concedido'&&<SealMark seal="Selo concedido"/>}{sealOf(job.company)&&<button className={`${button} justify-self-start`} onClick={()=>openCompany(job.company)}>Conhecer empresa</button>}<p><strong>Tarefas:</strong> {job.work}</p><p><strong>Local:</strong> {job.location}</p><p><strong>Adaptações:</strong> {job.access}</p><p><strong>Comunicação:</strong> {job.communication}. Não pedimos diagnóstico.</p>
         {job===initialJob&&<details><summary className="min-h-11 cursor-pointer py-2 font-semibold">Selo de compromisso</summary><p>Critérios da demo: não pedir diagnóstico, informar adaptações e oferecer uma madrinha interna. Não é uma certificação nem uma avaliação de empresa real.</p></details>}
@@ -152,9 +165,9 @@ export default function App() {
       <div hidden={view!=='Indicações'}><div className="grid gap-5"><Referrals jobs={jobs} profile={profile}/>
         <section aria-labelledby="convite" className={`${panel} grid max-w-3xl gap-4`}><h2 id="convite" className="text-[1.2em] font-bold">Convite recebido (exemplo)</h2><p>Joana quer indicar você para a vaga {job.title}. A empresa não recebe nada sem o seu aceite.</p>{!referral?<button className={`${primary} justify-self-start`} onClick={()=>setReferral('Pendente')}>Simular convite</button>:<><p role="status">Indicação: {referral}.</p>{referral==='Pendente'&&<Actions><button className={primary} onClick={()=>setReferral('Aceita')}>Aceitar indicação</button><button className={button} onClick={()=>setReferral('Recusada')}>Recusar indicação</button></Actions>}{referral==='Aceita'&&<button className={`${button} justify-self-start`} onClick={()=>go('Candidatura')}>Ver candidatura</button>}</>}</section></div></div>
       {view==='Acompanhamento'&&<section className={`${panel} grid max-w-2xl gap-4`}>
-        <p>{hired?'Contratação simulada concluída.':'Cenário de demonstração após a contratação.'}</p><p><strong>Madrinha interna: Paula.</strong> Apresenta a equipe e encaminha pedidos de adaptação.</p><p><strong>Madrinha externa: Renata.</strong> Escuta e acompanha sem trabalhar na empresa.</p>
+        <p>{hired?'Contratação simulada concluída.':'Cenário de demonstração após a contratação.'}</p><p><strong>Madrinha da empresa: Paula.</strong> Apresenta a equipe e encaminha pedidos de adaptação.</p><p><strong>Madrinha da comunidade: Renata.</strong> Escuta e acompanha sem trabalhar na empresa.</p><Actions><button type="button" className={button} onClick={()=>openChat('empresa')}>Conversar com a madrinha da empresa</button><button type="button" className={button} onClick={()=>openChat('comunidade')}>Conversar com a madrinha da comunidade</button></Actions>
         <form className="grid gap-4" onSubmit={e=>{e.preventDefault();setChecks({...checks,[milestone]:{support,welcome}});setStatus(`Check-in de ${milestone.toLowerCase()} registrado na demo.`)}}>
-          <h2 className="text-[1.2em] font-bold">Check-in privado</h2><p>No cenário, só você e a madrinha externa veem as respostas. Nesta prévia, não há contas nem envio de dados.</p>
+          <h2 className="text-[1.2em] font-bold">Check-in privado</h2><p>No cenário, só você e a madrinha da comunidade veem as respostas. Nesta prévia, não há contas nem envio de dados.</p>
           <Choice label="Período" value={milestone} options={['Semana 1','Mês 1','Mês 3']} change={v=>{setMilestone(v);setSupport(checks[v]?.support??'Ainda não');setWelcome(checks[v]?.welcome??'Sim')}}/>
           <Choice label="A adaptação combinada foi atendida?" value={support} options={['Sim','Em parte','Ainda não','Não pedi adaptação']} change={setSupport}/><Choice label="Você se sentiu acolhida?" value={welcome} options={['Sim','Em parte','Não']} change={setWelcome}/><button className={`${primary} justify-self-start`}>Registrar check-in</button>
         </form>
