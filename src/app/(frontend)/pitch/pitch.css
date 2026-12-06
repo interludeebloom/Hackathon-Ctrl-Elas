@@ -207,6 +207,7 @@
 
 /* ---------- Site ao vivo (6, 8) ---------- */
 .pitch .live { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: #ffffff; }
+.pitch .demo-print { display: none; }
 .pitch .demo-pill {
   position: absolute;
   right: 14px;
@@ -337,3 +338,104 @@
 .pitch .notes-head select { background: #1f1f1f; color: #ffffff; border: 1px solid #555555; border-radius: 8px; padding: 4px 8px; }
 .pitch .notes-body { display: grid; gap: 8px; max-width: 110ch; }
 .pitch .notes-foot { font-size: 13px; color: #b5b5b5; }
+
+/* ---------- Impressão / Exportação em PDF (1280×720, 1 slide por página) ---------- */
+@page {
+  size: 1280px 720px;
+  margin: 0;
+}
+
+@media print {
+  html,
+  body {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .pitch,
+  .pitch * {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .pitch *,
+  .pitch *::before,
+  .pitch *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .pitch {
+    position: static !important;
+    inset: auto !important;
+    display: block !important;
+    width: 1280px !important;
+    background: transparent !important;
+  }
+
+  .pitch .viewport {
+    position: static !important;
+    overflow: visible !important;
+  }
+
+  .pitch .stage {
+    position: static !important;
+    top: auto !important;
+    left: auto !important;
+    width: 1280px !important;
+    height: auto !important;
+    transform: none !important;
+    overflow: visible !important;
+    background: transparent !important;
+  }
+
+  .pitch .slide,
+  .pitch .slide[hidden] {
+    display: grid !important;
+    position: relative !important;
+    inset: auto !important;
+    width: 1280px !important;
+    height: 720px !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+    break-after: page;
+    page-break-after: always;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .pitch .stage > .slide:last-of-type {
+    break-after: auto;
+    page-break-after: auto;
+  }
+
+  .pitch .live,
+  .pitch .demo-pill,
+  .pitch .controls,
+  .pitch .notes,
+  .pitch .thread,
+  .pitch .sr-only,
+  nextjs-portal {
+    display: none !important;
+  }
+
+  .pitch .demo-print {
+    display: block !important;
+    width: 1280px !important;
+    height: 720px !important;
+    object-fit: cover;
+    object-position: top center;
+  }
+}
+
+@layer base {
+  @media print {
+    .pitch .slide,
+    .pitch .slide[hidden] {
+      display: grid !important;
+    }
+  }
+}
