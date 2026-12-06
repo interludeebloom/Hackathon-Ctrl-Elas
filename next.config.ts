@@ -31,6 +31,20 @@ const nextConfig: NextConfig = {
     root: path.resolve(dirname),
   },
   output: 'standalone',
+  // O deck do pitch (/pitch) embute o próprio site em <iframe>. Liberamos só a mesma origem.
+  // No preview do Figma Make o site roda dentro de um iframe de outra origem, então não restringimos lá.
+  async headers() {
+    if (makePublicPreviewURL) return []
+    return [
+      {
+        source: '/:path*',
+        headers: [
+          { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+          { key: 'Content-Security-Policy', value: "frame-ancestors 'self'" },
+        ],
+      },
+    ]
+  },
   images: {
     loader: 'custom',
     loaderFile: './figma-image-loader.ts',

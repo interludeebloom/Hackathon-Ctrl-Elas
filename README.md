@@ -351,6 +351,7 @@ Projeto idealizado e desenvolvido no **Hackathon Conectadas Brasília** pela equ
 | **Amanda Weiler** | Desenvolvimento Full-Stack, Arquitetura e Acessibilidade (`Platform`, `Companies`, `Accessibility`, `Payload`) | [![GitHub](https://img.shields.io/badge/GitHub-interludeebloom-181717?style=flat-square&logo=github)](https://github.com/interludeebloom) |
 | **Grazielly Sabino** | Desenvolvimento Front-end, Comunidade, Perfil, Chat de Madrinhas e Pós-Contratação (`Feed`, `ProfilePage`, `FollowUp`) | [![GitHub](https://img.shields.io/badge/GitHub-sabinograzielly-181717?style=flat-square&logo=github)](https://github.com/sabinograzielly) |
 | **Ana Júlia Alemar de Souza** | Desenvolvimento Front-end, Fluxo de Oportunidades e Experiência de Vagas (`Opportunities`) | [![GitHub](https://img.shields.io/badge/GitHub-Ynajooje-181717?style=flat-square&logo=github)](https://github.com/Ynajooje) |
+| **Ramyne Pessoa** | Pesquisa e Pitch | [![GitHub](https://img.shields.io/badge/GitHub-ramyne-181717?style=flat-square&logo=github)](https://github.com/ramyne) |
 
 <!-- Caso haja integrantes de Design/UX, Produto ou Pitch sem commits no GitHub, adicione linhas na tabela acima seguindo o formato:
 | **Nome Completo** | UX/UI Design, Pesquisa & Pitch | [LinkedIn](https://linkedin.com/in/usuario) |

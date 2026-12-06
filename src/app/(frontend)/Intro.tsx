@@ -9,7 +9,8 @@ export default function Intro({still}:{still:boolean}) {
   const close = () => { setLeaving(true); setTimeout(()=>setShown(false), still||matchMedia('(prefers-reduced-motion: reduce)').matches?0:800) }
 
   useEffect(()=>{
-    try { if (sessionStorage.getItem('pular-intro')) { setShown(false); return } } catch {}
+    // ?intro=0 pula a abertura (usado pelo deck do pitch ao embutir o site).
+    try { if (sessionStorage.getItem('pular-intro') || new URLSearchParams(window.location.search).get('intro')==='0') { setShown(false); return } } catch {}
     enter.current?.focus()
     const reduced = still||matchMedia('(prefers-reduced-motion: reduce)').matches
     const timer = setTimeout(close, reduced?5000:5200)

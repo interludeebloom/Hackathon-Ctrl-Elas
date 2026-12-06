@@ -40,6 +40,8 @@ const pages: Record<string,string[]> = {
 }
 const titles: Record<string,string> = {Feed:'Comunidade Acessa Elas',Vagas:'Oportunidades',Empresas:'Conheça as empresas por trás das oportunidades.',Acompanhamento:'Acompanhamento',Madrinha:'Minhas madrinhas',Madrinhas:'Encontre uma madrinha',Sobre:'Sobre o Acessa Elas',Entrar:'Entrar ou cadastrar',Empresa:'Publicar vaga'}
 const topViews = new Set(['Início','Empresas','Vagas','Feed','Meu perfil','Entrar'])
+// ?aba=vagas abre o site direto numa aba (usado pelo deck do pitch). Sem o parâmetro, nada muda.
+const tabParams: Record<string,string> = {inicio:'Início',empresas:'Empresas',vagas:'Vagas',comunidade:'Feed',perfil:'Meu perfil',selo:'Selo'}
 const backLabels: Record<string,string> = {Início:'Início',Empresas:'Explorar empresas',Vagas:'Oportunidades',Feed:'Comunidade','Meu perfil':'Meu perfil',Entrar:'Entrar',Madrinha:'Minhas madrinhas',Madrinhas:'Madrinhas',Empresa:'Publicar vaga',Selo:'Selo Good to Work'}
 
 function Field({label,value,change}: {label:string;value:string;change:(v:string)=>void}) {
@@ -93,6 +95,7 @@ export default function App() {
   function back(){setStatus('');setHistory(history.slice(0,-1));setProfilePanel('');focus()}
   const openJob=(j:Job)=>{setJob(j);setApplyStep(0);setApplied(false);setApplication('');go('Vaga')}
   const applyJob=(j:Job)=>{setJob(j);setApplyStep(0);setApplied(false);setApplication('');go('Candidatura')}
+  useEffect(()=>{const a=new URLSearchParams(window.location.search).get('aba');const v=a?tabParams[a.toLowerCase()]:undefined;if(v&&v!=='Início')setHistory(['Início',v])},[])
   useMotion(view,access.attrs.split(' ').includes('still'))
   const mentor=mentors.find(m=>m.name===mentorName)
   const base=mentors.find(m=>m.name===companyMentorName)
