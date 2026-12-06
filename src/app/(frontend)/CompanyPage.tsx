@@ -31,7 +31,6 @@ export type Job = { title:string; company:string; location:string; access:string
 export default function CompanyPage<J extends Job>({company:c,jobs,openJob,seal,pending,submit}:{company:Company;jobs:J[];openJob:(j:J)=>void;seal:()=>void;pending:Review[];submit:(r:Review)=>void}) {
   const score = rating(c)
   const recommends = c.reviews.filter(r=>r.recommends).length
-  // Indicadores do melhor para o pior; os sem dados suficientes ficam por último.
   const ranked = indicators.map(([key,label])=>{const {value,count}=indicatorScore(c,key);return [key,label,hints[key]??'',value,count] as const}).sort((a,b)=>(b[3]??-1)-(a[3]??-1))
   const [reported,setReported] = useState<number[]>([])
   const [liked,setLiked] = useState<number[]>([])
@@ -51,7 +50,7 @@ export default function CompanyPage<J extends Job>({company:c,jobs,openJob,seal,
       <div className="grid gap-2"><h2 id="indicadores" className={heading}>Indicadores</h2><Tag kind="community"/><p className="text-[var(--muted)]">Um indicador só aparece com pelo menos {MIN_REVIEWS} avaliações. Ele resume percepções e não é um fato comprovado sobre a empresa.</p></div>
       {score!==null&&<div className="grid items-center gap-4 rounded-2xl bg-[var(--blue-soft)] p-5 sm:grid-cols-[auto_1fr]">
         <p className="text-center"><span className="block text-[3em] font-bold leading-none text-[var(--blue)]">{decimal(score)}</span><span className="text-[.9em]">de 5</span></p>
-        <div className="grid gap-1"><p className="text-[1.15em] font-bold">{verdict(score)} no geral</p><p className="text-[1.2em]"><Stars score={score}/></p><p className="text-[.95em]">Média das notas de {countLabel(c.reviews.length).replace(' de demonstração','')} de mulheres que conhecem a empresa.</p></div>
+        <div className="grid gap-1"><p className="text-[1.15em] font-bold">{verdict(score)} no geral</p><p className="text-[1.2em]"><Stars score={score}/></p><p className="text-[.95em]">Média das notas de {countLabel(c.reviews.length)} de mulheres que conhecem a empresa.</p></div>
       </div>}
       <p className="text-[.95em]"><strong>Como ler:</strong> quanto mais cheia a barra, melhor a nota. A nota vai de 1 (precisa melhorar) a 5 (excelente).</p>
       <ul className="grid gap-4">{ranked.map(([key,label,hint,value,count],n)=><li key={key} className="grid gap-2 rounded-2xl border border-[var(--soft)] bg-[var(--surface)] p-4">
@@ -77,7 +76,7 @@ export default function CompanyPage<J extends Job>({company:c,jobs,openJob,seal,
     <section aria-labelledby="experiencias" className="grid gap-3"><h2 id="experiencias" className={heading}>Experiências das funcionárias</h2><Tag kind="personal"/>{c.experiences.length?c.experiences.map(x=><blockquote key={x} className="border-l-4 border-[var(--rose)] pl-4">{x}</blockquote>):<p>Ainda não há relatos.</p>}</section>
 
     <section id="avaliacoes" tabIndex={-1} aria-labelledby="avaliacoes-titulo" className="grid scroll-mt-28 gap-4">
-      <div className="grid gap-2"><p className="font-bold text-[var(--rose)]">Avaliações da comunidade</p><h2 id="avaliacoes-titulo" className={heading}>Experiências reais de quem conhece o ambiente.</h2><p className="text-[var(--muted)]">Todo relato passa por conferência da equipe do Acessa Elas antes de ser publicado.</p>{c.reviews.length>0&&<p><strong>{recommends} de {c.reviews.length}</strong> recomendariam a empresa.</p>}</div>
+      <div className="grid gap-2"><p className="font-bold text-[var(--rose)]">Avaliações da comunidade</p><h2 id="avaliacoes-titulo" className={heading}>Experiências reais de quem conhece o ambiente.</h2><p className="text-[var(--muted)]">Todo relato passa por conferência da equipe do Acessa Elas antes da publicação.</p>{c.reviews.length>0&&<p><strong>{recommends} de {c.reviews.length}</strong> recomendariam a empresa.</p>}</div>
       {!c.reviews.length&&<p className={box}>Esta empresa ainda não tem avaliações.</p>}
       {c.reviews.map((r,i)=>{const score=avg(r);const likes=3+i*2+(liked.includes(i)?1:0);return <article key={i} className={`${box} grid gap-3`}>
         <header className="flex items-start gap-3">
@@ -93,7 +92,7 @@ export default function CompanyPage<J extends Job>({company:c,jobs,openJob,seal,
         <footer className="flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-[var(--soft)] pt-2">
           <button type="button" aria-pressed={liked.includes(i)} onClick={()=>setLiked(liked.includes(i)?liked.filter(x=>x!==i):[...liked,i])} className={`inline-flex min-h-11 items-center gap-2 rounded-full px-4 font-bold ${liked.includes(i)?'bg-[var(--rose)] text-[var(--on)]':'text-[var(--rose)]'}`}><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill={liked.includes(i)?'currentColor':'none'} stroke="currentColor" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round"><path d="M12 21s-7-4.4-9-9.2C1.6 8 4 5 7 5c2 0 3.4 1 5 3 1.6-2 3-3 5-3 3 0 5.4 3 4 6.8C19 16.6 12 21 12 21z"/></svg>Útil <span aria-label={`${likes} pessoas acharam útil`}>{likes}</span></button>
           <button type="button" className="inline-flex min-h-11 items-center gap-2 rounded-full px-4 font-bold text-[var(--accent)]" onClick={async()=>setNote(await share(`Avaliação de ${c.name} no Acessa Elas: “${r.comment}”`))}>Compartilhar</button>
-          {reported.includes(i)?<span role="status" className="px-3 text-[.9em]">Denúncia recebida. Nossa equipe irá analisar o relato.</span>:<button type="button" className="ml-auto min-h-11 px-3 text-[.9em] text-[var(--muted)] underline underline-offset-4" onClick={()=>setReported([...reported,i])}>Denunciar relato</button>}
+          {reported.includes(i)?<span role="status" className="ml-auto px-3 text-[.9em]">Denúncia recebida. Nossa equipe irá analisar o relato.</span>:<button type="button" className="ml-auto min-h-11 px-3 text-[.9em] text-[var(--muted)] underline underline-offset-4" onClick={()=>setReported([...reported,i])}>Denunciar relato</button>}
         </footer>
       </article>})}
       {note&&<p role="status" className="font-bold">{note}</p>}
