@@ -121,3 +121,13 @@ button:disabled { cursor: not-allowed; }
     [data-theme]:not([data-access~="still"]) [aria-label="Atalhos de acessibilidade"] button:hover { scale: 1.06; }
   }
 }
+
+/* Introdução com a logo: só anima se o movimento não estiver reduzido nem bloqueado. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-theme]:not([data-access~="still"]) .intro { transition: opacity .8s ease; }
+  [data-theme]:not([data-access~="still"]) .intro-logo { animation: intro-logo 1.4s cubic-bezier(.2,.8,.2,1) both; }
+  [data-theme]:not([data-access~="still"]) .intro-name { animation: intro-texto 1s .9s ease-out both; }
+  [data-theme]:not([data-access~="still"]) .intro-line { animation: intro-texto 1s 1.5s ease-out both; }
+}
+@keyframes intro-logo { from { opacity: 0; transform: scale(.8); } }
+@keyframes intro-texto { from { opacity: 0; transform: translateY(12px); } }
