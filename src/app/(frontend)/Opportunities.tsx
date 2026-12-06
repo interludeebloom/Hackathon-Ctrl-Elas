@@ -25,7 +25,7 @@ export function reasons(j:Job, p:Profile) {
 
 export function JobCard({job:j,open,apply}:{job:Job;open:()=>void;apply:()=>void}) {
   const seal = companies.find(c=>c.name===j.company)?.seal
-  return <article className={`${box} grid content-start gap-3`}>
+  return <article className={`lift ${box} grid content-start gap-3`}>
     <div><h3 className="text-[1.2em] font-bold">{j.title}</h3><p className="text-[var(--muted)]">{j.company}</p></div>
     {seal==='Selo concedido'&&<SealMark seal={seal}/>}
     <dl className="grid gap-1">{[['Área',j.area],['Modalidade',j.mode],['Localização',j.location],['Faixa salarial',j.salary||'Não informada'],['Requisitos',j.requirements],['Acessibilidade',j.access],['Publicada em',j.date]].map(([k,v])=><div key={k}><dt className="inline font-bold">{k}: </dt><dd className="inline">{v}</dd></div>)}</dl>

@@ -13,6 +13,7 @@ import ProfilePage from './ProfilePage'
 import { Chat, Mentors, type Message } from './Mentorship'
 import Referrals from './Referrals'
 import Signup from './Signup'
+import useMotion from './useMotion'
 import { exampleJobs, exampleProfile, mentors, type Job } from './people'
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 
@@ -85,6 +86,7 @@ export default function App() {
   function back(){setStatus('');setHistory(history.slice(0,-1));focus()}
   const openJob=(j:Job)=>{setJob(j);setApplyStep(0);setApplied(false);setApplication('');go('Vaga')}
   const applyJob=(j:Job)=>{setJob(j);setApplyStep(0);setApplied(false);setApplication('');go('Candidatura')}
+  useMotion(view,access.attrs.split(' ').includes('still'))
   const mentor=mentors.find(m=>m.name===mentorName)
   const heading=view==='Vaga'?job.title:view==='Página da empresa'?company.name:view==='Selo'?'Selo Good to Work — Acessa Elas':titles[view]??view
   useEffect(()=>{document.title=view==='Início'?'Acessa Elas':`${heading} · Acessa Elas`},[view,heading])
@@ -103,7 +105,7 @@ export default function App() {
     <main id="conteudo" tabIndex={-1} className="scroll-mt-24">
       {view==='Início'?<>
         <section className={`${wrap} grid items-center gap-10 py-14 md:grid-cols-[1.15fr_1fr] md:py-20`}>
-          <div className="grid gap-6">
+          <div data-enter className="grid gap-6">
             <p className={eyebrow}>Inclusão profissional de mulheres e PcD</p>
             <h1 className="text-[2.1em] font-bold leading-[1.12] tracking-tight md:text-[3em]">Seu talento merece espaço. <span className="text-[var(--rose)]">Sua história merece oportunidades.</span></h1>
             <p className="max-w-xl text-[1.15em] leading-relaxed text-[var(--muted)]">Conheça empresas, compartilhe experiências e encontre oportunidades em uma comunidade que acredita na inclusão profissional.</p>
@@ -113,7 +115,7 @@ export default function App() {
         </section>
         <section id="como-funciona" tabIndex={-1} aria-labelledby="como" className="scroll-mt-28 border-y border-[var(--soft)] bg-[var(--surface)] py-14">
           <div className={`${wrap} grid gap-8`}><h2 id="como" className={title}>Como funciona</h2>
-            <ol className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">{areas.map(([target,name,text],i)=><li key={name} className={`grid grid-rows-[auto_1fr_auto] gap-2 border-t-4 pt-4 ${i%2?'border-[var(--rose)]':'border-[var(--blue)]'}`}><h3 className="text-[1.15em] font-bold">{name}</h3><p className="text-[var(--muted)]">{text}</p><button className="min-h-11 justify-self-start font-bold text-[var(--accent)] underline underline-offset-4" aria-label={name} onClick={()=>go(target)}>Acessar →</button></li>)}</ol>
+            <ol className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">{areas.map(([target,name,text],i)=><li key={name} className={`grid grid-rows-[auto_1fr_auto] gap-2 border-t-4 pt-4 ${i%2?'border-[var(--rose)]':'border-[var(--blue)]'}`}><h3 className="text-[1.15em] font-bold">{name}</h3><p className="text-[var(--muted)]">{text}</p><button className="min-h-11 justify-self-start font-bold text-[var(--accent)] underline underline-offset-4" aria-label={name} onClick={()=>go(target)}>Acessar <span aria-hidden="true" className="arrow">→</span></button></li>)}</ol>
           </div>
         </section>
         <section aria-labelledby="destaque" className={`${wrap} grid gap-6 py-16`}>
@@ -131,7 +133,7 @@ export default function App() {
           <ul className="divide-y divide-[var(--soft)] border-y border-[var(--soft)]">{seed.slice(0,3).map(p=><li key={p.id} className="grid gap-2 py-5 md:grid-cols-[14rem_1fr] md:gap-8"><div><h3 className="font-bold">{p.name}</h3><p className="text-[var(--muted)]">{p.role}</p></div><p className="line-clamp-2">{p.text}</p></li>)}</ul>
           <button className={`${primary} justify-self-start`} onClick={()=>go('Feed')}>Ir para a comunidade</button>
         </section>
-      </>:<div className="bg-[var(--blue-soft)] py-10"><div className={`${wrap} grid justify-items-start gap-4`}>
+      </>:view==='Entrar'?null:<div className="bg-[var(--blue-soft)] py-10"><div key={view} data-enter className={`${wrap} grid justify-items-start gap-4`}>
         {history.length>1&&<button className={button} onClick={back}>← Voltar</button>}
         <p className={eyebrow}>Acessa Elas</p><h1 className={title}>{heading}</h1>
       </div></div>}
@@ -144,7 +146,7 @@ export default function App() {
       <Opportunities active={view==='Vagas'} jobs={jobs} profile={profile} open={openJob} apply={applyJob} editProfile={()=>go('Meu perfil')} publish={()=>go('Empresa')}/>
       {view==='Madrinha'&&<Chat key={mentorName} mentor={mentor} messages={chats[mentorName]??[]} send={m=>setChats(c=>({...c,[mentorName]:[...(c[mentorName]??[]),m]}))} find={()=>go('Madrinhas')} leave={()=>{setMentorName('');setUnread(0)}}/>}
       {view==='Madrinhas'&&<Mentors current={mentorName} choose={n=>{setMentorName(n);go('Madrinha')}}/>}
-      {view==='Entrar'&&<Signup profile={profile} finish={p=>{setProfile(p);setMentorName('');setUnread(0);setChats({});go('Meu perfil');setStatus('Cadastro simulado concluído. Nada foi enviado.')}}/>}
+      <div hidden={view!=='Entrar'}><Signup go={go} profile={profile} finish={p=>{setProfile(p);setMentorName('');setUnread(0);setChats({});go('Meu perfil');setStatus('Cadastro simulado concluído. Nada foi enviado.')}}/></div>
       {['Vaga','Candidatura'].includes(view)&&<section aria-label="Etapas da jornada" className="rounded-xl bg-[var(--tint)] p-3"><ol className="flex flex-wrap gap-x-5 gap-y-2">{['Vaga','Candidatura'].map((step,i)=><li key={step} aria-current={view===step?'step':undefined} className={view===step?'font-bold underline underline-offset-4':''}>{i+1}. {step}</li>)}</ol></section>}
       {view==='Vaga'&&<section className={`${panel} grid max-w-2xl gap-4`}><p className="font-bold">{job.company}</p>{sealOf(job.company)==='Selo concedido'&&<SealMark seal="Selo concedido"/>}{sealOf(job.company)&&<button className={`${button} justify-self-start`} onClick={()=>openCompany(job.company)}>Conhecer empresa</button>}<p><strong>Tarefas:</strong> {job.work}</p><p><strong>Local:</strong> {job.location}</p><p><strong>Adaptações:</strong> {job.access}</p><p><strong>Comunicação:</strong> {job.communication}. Não pedimos diagnóstico.</p>
         {job===initialJob&&<details><summary className="min-h-11 cursor-pointer py-2 font-semibold">Selo de compromisso</summary><p>Critérios da demo: não pedir diagnóstico, informar adaptações e oferecer uma madrinha interna. Não é uma certificação nem uma avaliação de empresa real.</p></details>}

@@ -14,7 +14,7 @@ export function Logotype({company}:{company:Company}) {
 
 export default function CompanyCard({company,open}:{company:Company;open:(reviews?:boolean)=>void}) {
   const score = rating(company)
-  return <article className="grid content-start gap-3 rounded-2xl border border-[var(--soft)] bg-[var(--surface)] p-6">
+  return <article className="lift grid content-start gap-3 rounded-2xl border border-[var(--soft)] bg-[var(--surface)] p-6">
     <div className="flex items-center gap-3"><Logotype company={company}/><div><h3 className="text-[1.15em] font-bold">{company.name}</h3><p className="text-[var(--muted)]">{company.sector}</p></div></div>
     <p className="text-[var(--muted)]">{company.city}</p>
     <p>{score!==null&&<strong>{decimal(score)} de 5 · </strong>}{countLabel(company.reviews.length)}</p>
