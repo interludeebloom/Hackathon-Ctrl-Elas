@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 
 // Animações descritas em ANIMACOES.md. Sem JavaScript, ou com movimento reduzido, tudo aparece parado e visível.
-const reveal = '#site main :is(section h2, article, ol > li, section ul > li)'
+const reveal = '#site main :is(section h2, article, ol > li:not([data-static]), section ul > li)'
 
 export default function useMotion(view:string, blocked:boolean) {
   useEffect(()=>{

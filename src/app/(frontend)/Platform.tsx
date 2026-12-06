@@ -14,6 +14,7 @@ import { Chat, Mentors, type Message } from './Mentorship'
 import Referrals from './Referrals'
 import Signup from './Signup'
 import useMotion from './useMotion'
+import HowItWorks from './HowItWorks'
 import { exampleJobs, exampleProfile, mentors, type Job } from './people'
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 
@@ -29,12 +30,6 @@ const methods = ['Texto', 'Vídeo', 'Voz', 'Libras']
 const initialJob = exampleJobs[0]
 const emptyDraft: Job = {title:'',company:'',work:'',location:'',access:'',communication:'Texto',area:'',mode:'Remoto',salary:'',requirements:'',date:''}
 const nav = [['Início','Início'],['Empresas','Explorar empresas'],['Vagas','Oportunidades'],['Feed','Comunidade'],['Meu perfil','Meu perfil']]
-const areas = [
-  ['Empresas','Explore empresas','Conheça ambientes de trabalho e avaliações de mulheres PcD.'],
-  ['Vagas','Encontre oportunidades','Descubra vagas compatíveis com seu perfil profissional.'],
-  ['Feed','Participe da comunidade','Compartilhe experiências e fortaleça outras mulheres.'],
-  ['Madrinha','Conte com uma madrinha','Receba apoio e orientação durante sua trajetória.'],
-]
 const pages: Record<string,string[]> = {
   'Sobre':['O Acessa Elas é uma plataforma de inclusão profissional de mulheres e pessoas com deficiência, criada no Hackathon Conectadas.','Nosso diferencial é dar transparência a como as empresas tratam mulheres com deficiência no trabalho.','Mais oportunidades. Mais conexões. Mais autonomia.'],
   'Central de ajuda':['Use o menu para navegar. Os atalhos na lateral da tela abrem o painel de acessibilidade, com ajustes de texto, cores, navegação e som.','Um canal de atendimento ainda será definido pela equipe.'],
@@ -113,11 +108,7 @@ export default function App() {
           </div>
           <HeroPhoto />
         </section>
-        <section id="como-funciona" tabIndex={-1} aria-labelledby="como" className="scroll-mt-28 border-y border-[var(--soft)] bg-[var(--surface)] py-14">
-          <div className={`${wrap} grid gap-8`}><h2 id="como" className={title}>Como funciona</h2>
-            <ol className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">{areas.map(([target,name,text],i)=><li key={name} className={`grid grid-rows-[auto_1fr_auto] gap-2 border-t-4 pt-4 ${i%2?'border-[var(--rose)]':'border-[var(--blue)]'}`}><h3 className="text-[1.15em] font-bold">{name}</h3><p className="text-[var(--muted)]">{text}</p><button className="min-h-11 justify-self-start font-bold text-[var(--accent)] underline underline-offset-4" aria-label={name} onClick={()=>go(target)}>Acessar <span aria-hidden="true" className="arrow">→</span></button></li>)}</ol>
-          </div>
-        </section>
+        <HowItWorks go={go} blocked={access.attrs.split(' ').includes('still')}/>
         <section aria-labelledby="destaque" className={`${wrap} grid gap-6 py-16`}>
           <div className="grid gap-2"><p className={eyebrow}>Dados de demonstração</p><h2 id="destaque" className={title}>Empresas em destaque</h2><p className="text-[var(--muted)]">Empresas, notas e avaliações fictícias, criadas para este protótipo.</p></div>
           <div className="grid gap-5 md:grid-cols-3">{companies.slice(0,3).map(c=><CompanyCard key={c.name} company={c} open={r=>openCompany(c.name,r)}/>)}</div>
