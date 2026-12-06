@@ -44,7 +44,7 @@ export default function ProfilePage({profile:p,save,madrinhas,openChat,go}:{prof
   return <div className="mx-auto grid w-full max-w-3xl grid-cols-[minmax(0,1fr)] gap-4">
     <section aria-label="Identificação" className="overflow-hidden rounded-2xl border border-[var(--soft)] bg-[var(--surface)]">
       <div className="relative h-36 bg-[var(--blue-soft)] sm:h-48">
-        {p.cover&&<img src={p.cover} alt="Capa do perfil" className="size-full object-cover"/>}
+        <img src="/banner-perfil.png" alt="Capa do perfil" className="size-full object-cover" />git add src/app/(frontend)/ProfilePage.tsx public/banner-perfil.png
       </div>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-3 px-5 pb-6 text-center sm:px-7">
         <div className="relative flex justify-center">
@@ -106,7 +106,7 @@ export default function ProfilePage({profile:p,save,madrinhas,openChat,go}:{prof
     {card('Habilidades',<ul className="flex flex-wrap gap-2">{p.skills.split(',').map(x=>x.trim()).filter(Boolean).map(x=><li key={x} className="rounded-full bg-[var(--blue-soft)] px-4 py-2 font-bold">{x}</li>)}</ul>)}
     {card('Portfólio',list(p.portfolio))}
     {card('Conquistas',badges(p.achievements))}
-        {p.extra.map(x=>card(x.title,<p className="whitespace-pre-line">{x.text}</p>))}
+    {p.extra.map(x=>card(x.title,<p className="whitespace-pre-line">{x.text}</p>))}
     <div className="flex flex-wrap gap-2"><button className={button} onClick={()=>go('Indicações')}>Indique e fortaleça</button></div>
   </div>
 }
