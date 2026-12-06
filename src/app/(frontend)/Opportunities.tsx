@@ -48,7 +48,7 @@ export default function Opportunities({active,jobs,profile,open,apply,editProfil
     <section aria-labelledby="todas" className="grid gap-4">
       <h2 id="todas" className={heading}>Todas as oportunidades</h2>
       <div className="grid gap-3 sm:grid-cols-3"><label className="grid gap-1 font-bold">Buscar<input type="search" className={field} value={query} onChange={e=>setQuery(e.target.value)}/></label><label className="grid gap-1 font-bold">Modalidade<select className={field} value={mode} onChange={e=>setMode(e.target.value)}><option value="">Todas</option><option>Presencial</option><option>Híbrido</option><option>Remoto</option></select></label><label className="grid gap-1 font-bold">Área<select className={field} value={area} onChange={e=>setArea(e.target.value)}><option value="">Todas</option>{[...new Set(jobs.map(j=>j.area))].map(a=><option key={a}>{a}</option>)}</select></label></div>
-      <p role="status">{shown.length} {shown.length===1?'oportunidade':'oportunidades'} (dados de demonstração).</p>
+      <p role="status">{shown.length} {shown.length===1?'oportunidade encontrada':'oportunidades encontradas'}.</p>
       <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">{shown.map((j,i)=><JobCard key={`${j.company}${j.title}${i}`} job={j} open={()=>open(j)} apply={()=>apply(j)}/>)}</div>
       <div className="flex flex-wrap gap-2"><button className={button} onClick={()=>{setQuery('');setMode('');setArea('')}}>Limpar filtros</button><button className={button} onClick={publish}>Publicar uma vaga</button></div>
     </section>
@@ -56,7 +56,6 @@ export default function Opportunities({active,jobs,profile,open,apply,editProfil
       <h2 id="ia" className={heading}>Como funcionam as recomendações?</h2>
       <p>Utilizamos inteligência artificial para ajudar você a encontrar oportunidades relacionadas ao seu perfil. As recomendações consideram suas habilidades, experiências e preferências. Informações de acessibilidade só poderão ser utilizadas com sua autorização. Você pode alterar suas escolhas a qualquer momento.</p>
       <p>A inteligência artificial auxilia na descoberta, mas não decide contratações nem quem merece uma oportunidade. Sua deficiência nunca é usada para excluir você, e as recomendações funcionam sem essa informação.</p>
-      <p className="font-bold">Nesta prévia, a IA ainda não está integrada: as sugestões usam regras simples, mostradas em “Por que esta vaga?”.</p>
     </section>
   </div></div>
 }

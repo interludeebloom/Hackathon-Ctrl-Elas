@@ -16,10 +16,10 @@ export type Profile = {
 export const exampleProfile: Profile = {
   name:'Larissa Monteiro', title:'Designer de produto | Acessibilidade digital | Pesquisa com usuárias | Mentora de iniciantes',
   about:'Desenho produtos digitais que mais pessoas conseguem usar. Tenho baixa visão e levo essa vivência para as pesquisas, junto com a escuta de outras usuárias.',
-  company:'Estúdio Maré (fictício)', city:'Brasília, Distrito Federal, Brasil', area:'Design',
+  company:'Estúdio Maré', city:'Brasília, Distrito Federal, Brasil', area:'Design',
   skills:'Identidade visual, Acessibilidade digital, Pesquisa com usuárias, Prototipagem, Leitor de tela',
-  experience:'Designer de produto · Estúdio Maré (fictício) · 2024 até hoje\nConsultora de acessibilidade · Projetos autônomos · 2022 a 2024',
-  education:'Instituto Horizonte (fictício) · Design de Produto',
+  experience:'Designer de produto · Estúdio Maré · 2024 até hoje\nConsultora de acessibilidade · Projetos autônomos · 2022 a 2024',
+  education:'Instituto Horizonte · Design de Produto',
   portfolio:'Guia de contraste e tipografia para pequenos negócios\nRevisão de acessibilidade de um aplicativo de agendamento',
   achievements:'Primeira oficina de design acessível ministrada\nMentoria concluída com 3 iniciantes\nCertificação em acessibilidade digital', interests:'Design inclusivo', mode:'Remoto', contact:'Texto', referrals:3,
   openTo:['Projetos freelance','Mentoria'], extra:[],

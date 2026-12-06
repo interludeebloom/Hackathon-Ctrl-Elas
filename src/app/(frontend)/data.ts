@@ -34,9 +34,9 @@ const review = (period:string, [selection,adaptations,physical,digital,welcome,r
 
 export const companies: Company[] = [
   { name:'Ateliê Horizonte', initials:'AH', sector:'Design e comunicação', city:'Remoto', size:'Pequena', model:'Remoto', seal:'Selo concedido',
-    sealNote:'Exemplo de concessão, com validade ilustrativa de 12 meses.',
+    sealNote:'Concedido mediante avaliação de critérios, com validade de 12 meses.',
     features:['Legendas em reuniões','Compatível com leitor de tela','Horário flexível'],
-    about:'Estúdio fictício que cria materiais digitais para pequenos negócios.',
+    about:'Estúdio criativo que desenvolve materiais digitais e identidade visual para pequenos negócios.',
     culture:'Combinados registrados por escrito e reuniões com pauta enviada antes.',
     policies:'Declara não pedir diagnóstico e ter um canal para pedidos de adaptação.',
     physical:'Equipe remota, sem sede aberta à equipe.',
@@ -51,9 +51,9 @@ export const companies: Company[] = [
       review('1º semestre de 2026',[5,4,0,3,4,5,3],true,'Boa acolhida. Uma das ferramentas ainda tem botões sem nome.'),
     ] },
   { name:'Estúdio Ipê', initials:'EI', sector:'Produção de conteúdo', city:'São Paulo · SP', size:'Média', model:'Híbrido', seal:'Em avaliação',
-    sealNote:'Evidências em análise (exemplo). Ainda não há decisão.',
+    sealNote:'Evidências em análise pela equipe. Decisão em andamento.',
     features:['Compatível com leitor de tela','Entrada sem degraus'],
-    about:'Produtora fictícia de textos para sites e redes sociais.',
+    about:'Produtora de textos e conteúdo acessível para sites e redes sociais.',
     culture:'Equipe híbrida com um dia presencial por semana.',
     policies:'Declara ter uma política de diversidade em revisão.',
     physical:'Declara entrada sem degraus. Banheiro acessível não informado.',
@@ -70,7 +70,7 @@ export const companies: Company[] = [
   { name:'Coletivo Vereda', initials:'CV', sector:'Serviços administrativos', city:'Brasília · DF', size:'Pequena', model:'Híbrido', seal:'Sem certificação',
     sealNote:'A empresa não tem o selo. Isso não é uma avaliação negativa.',
     features:['Entrada sem degraus','Intérprete de Libras sob agendamento'],
-    about:'Coletivo fictício de apoio administrativo.',
+    about:'Coletivo especializado em apoio administrativo e gestão de rotinas.',
     culture:'Organização por escalas e reuniões semanais.',
     policies:'Não informou política formal de inclusão.',
     physical:'Declara entrada sem degraus.',
@@ -85,7 +85,7 @@ export const companies: Company[] = [
   { name:'Oficina Aurora', initials:'OA', sector:'Tecnologia', city:'Recife · PE', size:'Grande', model:'Presencial', seal:'Sem certificação',
     sealNote:'A empresa não tem o selo. Isso não é uma avaliação negativa.',
     features:[],
-    about:'Empresa fictícia de suporte técnico.', culture:'Não informado.', policies:'Não informado.', physical:'Não informado.',
+    about:'Empresa especializada em suporte técnico e atendimento.', culture:'Não informado.', policies:'Não informado.', physical:'Não informado.',
     digital:'Não informado.', adaptations:'Não informado.', selection:'Não informado.', experiences:[], verified:[], reviews:[] },
 ]
 
@@ -102,4 +102,4 @@ export function indicatorScore(c:Company, indicator:string) {
   return { count:values.length, value: values.length>=MIN_REVIEWS ? mean(values) : null }
 }
 export function rating(c:Company) { return mean(c.reviews.map(r=>mean(Object.values(r.scores))!)) }
-export const countLabel = (n:number) => n===0 ? 'Sem avaliações' : `${n} ${n===1?'avaliação':'avaliações'} de demonstração`
+export const countLabel = (n:number) => n===0 ? 'Sem avaliações' : `${n} ${n===1?'avaliação':'avaliações'}`

@@ -44,7 +44,7 @@ export default function ProfilePage({profile:p,save,madrinhas,openChat,go}:{prof
   return <div className="mx-auto grid w-full max-w-3xl grid-cols-[minmax(0,1fr)] gap-4">
     <section aria-label="Identificação" className="overflow-hidden rounded-2xl border border-[var(--soft)] bg-[var(--surface)]">
       <div className="relative h-36 bg-[var(--blue-soft)] sm:h-48">
-        <img src="/banner-perfil.png" alt="Capa do perfil" className="size-full object-cover" />
+        <img src={p.cover || '/banner-perfil.png'} alt="Capa do perfil" className="size-full object-cover" />
       </div>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-3 px-5 pb-6 text-center sm:px-7">
         <div className="relative flex justify-center">
@@ -67,7 +67,7 @@ export default function ProfilePage({profile:p,save,madrinhas,openChat,go}:{prof
 
     {panel&&<form id="painel-perfil" tabIndex={-1} className={`${box} grid scroll-mt-28 gap-4`} onSubmit={e=>{e.preventDefault()
       if(panel==='section'){ if(!section.title.trim()||!section.text.trim()) return; save({...p,extra:[...p.extra,{title:section.title.trim(),text:section.text.trim()}]}) } else save(draft)
-      setPanel(''); setMessage('Perfil atualizado nesta sessão.')}}>
+      setPanel(''); setMessage('Perfil atualizado com sucesso.')}}>
       <div role="group" aria-label="O que você quer editar?" className="flex flex-wrap gap-2">{menu.map(([id,label])=><button type="button" key={id} className={`${button} ${panel===id?'!bg-[var(--blue-soft)] underline underline-offset-4':''}`} aria-pressed={panel===id} onClick={()=>{if(panel!==id)open(id)}}>{label}</button>)}</div>
       {panel==='photos'&&<><h2 className={heading}>Capa e foto</h2>{image('cover','Capa')}{image('photo','Foto de perfil')}</>}
       {panel==='edit'&&<><h2 className={heading}>Editar perfil</h2>{editable.map(([k,label])=><label key={k} className="grid gap-1 font-bold">{label}{long.includes(k)?<textarea rows={3} className={field} value={draft[k]} onChange={e=>setDraft({...draft,[k]:e.target.value})}/>:<input required={k==='name'} className={field} value={draft[k]} onChange={e=>setDraft({...draft,[k]:e.target.value})}/>}</label>)}</>}

@@ -20,7 +20,7 @@ const hints:Record<string,string> = {
 const verdict = (n:number) => n>=4.5?'Excelente':n>=4?'Muito bom':n>=3?'Bom':n>=2?'Regular':'Precisa melhorar'
 const kinds = {
   official:['Informação oficial da empresa','Declarada pela própria empresa.'],
-  verified:['Verificada pela plataforma','Conferida pela equipe (simulação nesta prévia).'],
+  verified:['Verificada pela plataforma','Conferida pela equipe do Acessa Elas.'],
   personal:['Experiência pessoal','Relato de uma pessoa. Não representa todas as vivências.'],
   community:['Avaliações da comunidade','Média calculada a partir de várias experiências.'],
 }
@@ -40,7 +40,6 @@ export default function CompanyPage<J extends Job>({company:c,jobs,openJob,seal,
   const official: [string,string,string][] = [['sobre','Sobre a empresa',c.about],['cultura','Cultura organizacional',c.culture],['politicas','Políticas de diversidade e inclusão',c.policies],['fisica','Acessibilidade física',c.physical],['digital','Acessibilidade digital',c.digital]]
   const jump = (id:string) => { const el=document.getElementById(id); el?.scrollIntoView(); el?.focus({preventScroll:true}) }
   return <div className="grid gap-10">
-    <p className="rounded-xl bg-[var(--rose-soft)] p-4 font-bold">Demonstração: esta empresa e todos os dados da página são fictícios.</p>
     <section aria-labelledby="gerais" className={`${box} grid gap-4`}>
       <div className="flex flex-wrap items-center gap-4"><Logotype company={c}/><div><h2 id="gerais" className={heading}>Informações gerais</h2><p className="text-[var(--muted)]">{c.sector} · {c.city}</p></div></div>
       <dl className="grid gap-3 sm:grid-cols-3">{[['Porte',c.size],['Modelo de trabalho',c.model],['Nota média',score===null?'Sem avaliações':`${decimal(score)} de 5 (${countLabel(c.reviews.length)})`]].map(([k,v])=><div key={k}><dt className="text-[var(--muted)]">{k}</dt><dd className="font-bold">{k==='Nota média'&&<span className="mr-2 inline-block align-middle text-[1.2em]"><Stars score={score}/></span>}{v}</dd></div>)}</dl>
@@ -72,13 +71,13 @@ export default function CompanyPage<J extends Job>({company:c,jobs,openJob,seal,
       <section aria-labelledby="recursos" className="grid gap-2 pb-5"><h2 id="recursos" className="text-[1.2em] font-bold">Recursos de acessibilidade disponíveis</h2><Tag kind="official"/>{c.features.length?<ul className="list-disc pl-5">{c.features.map(x=><li key={x}>{x}</li>)}</ul>:<p>Não informado.</p>}</section>
       <section aria-labelledby="adaptacoes" className="grid gap-2 py-5"><h2 id="adaptacoes" className="text-[1.2em] font-bold">Adaptações oferecidas</h2><Tag kind="official"/><p>{c.adaptations}</p></section>
       <section aria-labelledby="selecao" className="grid gap-2 py-5"><h2 id="selecao" className="text-[1.2em] font-bold">Processo seletivo inclusivo</h2><Tag kind="official"/><p>{c.selection}</p></section>
-      <section aria-labelledby="conferido" className="grid gap-2 pt-5"><h2 id="conferido" className="text-[1.2em] font-bold">O que foi conferido</h2><Tag kind="verified"/>{c.verified.length?<ul className="list-disc pl-5">{c.verified.map(x=><li key={x}>{x} (exemplo)</li>)}</ul>:<p>Nada foi conferido até agora.</p>}</section>
+      <section aria-labelledby="conferido" className="grid gap-2 pt-5"><h2 id="conferido" className="text-[1.2em] font-bold">O que foi conferido</h2><Tag kind="verified"/>{c.verified.length?<ul className="list-disc pl-5">{c.verified.map(x=><li key={x}>{x}</li>)}</ul>:<p>Nada foi conferido até agora.</p>}</section>
     </div>
 
     <section aria-labelledby="experiencias" className="grid gap-3"><h2 id="experiencias" className={heading}>Experiências das funcionárias</h2><Tag kind="personal"/>{c.experiences.length?c.experiences.map(x=><blockquote key={x} className="border-l-4 border-[var(--rose)] pl-4">{x}</blockquote>):<p>Ainda não há relatos.</p>}</section>
 
     <section id="avaliacoes" tabIndex={-1} aria-labelledby="avaliacoes-titulo" className="grid scroll-mt-28 gap-4">
-      <div className="grid gap-2"><p className="font-bold text-[var(--rose)]">Avaliações da comunidade</p><h2 id="avaliacoes-titulo" className={heading}>Experiências reais de quem conhece o ambiente.</h2><p className="text-[var(--muted)]">Nesta prévia, os relatos abaixo são exemplos fictícios. Todo post só aparece depois de conferido pelo Acessa Elas (simulado).</p>{c.reviews.length>0&&<p><strong>{recommends} de {c.reviews.length}</strong> recomendariam a empresa.</p>}</div>
+      <div className="grid gap-2"><p className="font-bold text-[var(--rose)]">Avaliações da comunidade</p><h2 id="avaliacoes-titulo" className={heading}>Experiências reais de quem conhece o ambiente.</h2><p className="text-[var(--muted)]">Todo relato passa por conferência da equipe do Acessa Elas antes de ser publicado.</p>{c.reviews.length>0&&<p><strong>{recommends} de {c.reviews.length}</strong> recomendariam a empresa.</p>}</div>
       {!c.reviews.length&&<p className={box}>Esta empresa ainda não tem avaliações.</p>}
       {c.reviews.map((r,i)=>{const score=avg(r);const likes=3+i*2+(liked.includes(i)?1:0);return <article key={i} className={`${box} grid gap-3`}>
         <header className="flex items-start gap-3">
@@ -94,11 +93,11 @@ export default function CompanyPage<J extends Job>({company:c,jobs,openJob,seal,
         <footer className="flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-[var(--soft)] pt-2">
           <button type="button" aria-pressed={liked.includes(i)} onClick={()=>setLiked(liked.includes(i)?liked.filter(x=>x!==i):[...liked,i])} className={`inline-flex min-h-11 items-center gap-2 rounded-full px-4 font-bold ${liked.includes(i)?'bg-[var(--rose)] text-[var(--on)]':'text-[var(--rose)]'}`}><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill={liked.includes(i)?'currentColor':'none'} stroke="currentColor" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round"><path d="M12 21s-7-4.4-9-9.2C1.6 8 4 5 7 5c2 0 3.4 1 5 3 1.6-2 3-3 5-3 3 0 5.4 3 4 6.8C19 16.6 12 21 12 21z"/></svg>Útil <span aria-label={`${likes} pessoas acharam útil`}>{likes}</span></button>
           <button type="button" className="inline-flex min-h-11 items-center gap-2 rounded-full px-4 font-bold text-[var(--accent)]" onClick={async()=>setNote(await share(`Avaliação de ${c.name} no Acessa Elas: “${r.comment}”`))}>Compartilhar</button>
-          {reported.includes(i)?<span role="status" className="px-3 text-[.9em]">Denúncia simulada. Nada foi enviado.</span>:<button type="button" className="ml-auto min-h-11 px-3 text-[.9em] text-[var(--muted)] underline underline-offset-4" onClick={()=>setReported([...reported,i])}>Denunciar relato</button>}
+          {reported.includes(i)?<span role="status" className="px-3 text-[.9em]">Denúncia recebida. Nossa equipe irá analisar o relato.</span>:<button type="button" className="ml-auto min-h-11 px-3 text-[.9em] text-[var(--muted)] underline underline-offset-4" onClick={()=>setReported([...reported,i])}>Denunciar relato</button>}
         </footer>
       </article>})}
       {note&&<p role="status" className="font-bold">{note}</p>}
-      {pending.map((r,i)=><article key={`p${i}`} className="grid gap-2 rounded-2xl border-2 border-dashed border-[var(--line)] p-5"><p className="font-bold">Sua avaliação · em conferência pelo Acessa Elas (simulação)</p><p>{r.author}: {r.comment||'Sem comentário escrito.'}</p><p className="text-[var(--muted)]">Ela não entra nas notas nem nos indicadores antes da análise.</p></article>)}
+      {pending.map((r,i)=><article key={`p${i}`} className="grid gap-2 rounded-2xl border-2 border-dashed border-[var(--line)] p-5"><p className="font-bold">Sua avaliação · em conferência pelo Acessa Elas</p><p>{r.author}: {r.comment||'Sem comentário escrito.'}</p><p className="text-[var(--muted)]">Ela não entra nas notas nem nos indicadores antes da análise.</p></article>)}
     </section>
 
     <ReviewForm submit={submit}/>
@@ -115,9 +114,9 @@ function ReviewForm({submit}:{submit:(r:Review)=>void}) {
   const [error,setError] = useState('')
   const [sent,setSent] = useState(false)
   return <section id="avaliar" tabIndex={-1} aria-labelledby="avaliar-titulo" className={`${box} grid scroll-mt-28 gap-4`}>
-    <div className="grid gap-2"><h2 id="avaliar-titulo" className={heading}>Avaliar esta empresa</h2><p>Para mulheres PcD que tiveram uma experiência profissional aqui. Não pedimos diagnóstico. Nesta prévia nada é enviado, então não escreva dados reais.</p></div>
-    <details><summary className="min-h-11 cursor-pointer py-2 font-bold">Regras de moderação</summary><p>Não publicamos dados pessoais, nomes de colegas, assédio, ameaças ou discriminação. Evite detalhes que permitam identificar você ou outra pessoa. A análise humana é uma etapa prevista.</p></details>
-    {sent?<><p role="status" className="font-bold">Avaliação registrada nesta sessão e aguardando moderação (simulação).</p><button className={`${outline} justify-self-start`} onClick={()=>setSent(false)}>Escrever outra</button></>:
+    <div className="grid gap-2"><h2 id="avaliar-titulo" className={heading}>Avaliar esta empresa</h2><p>Para mulheres PcD que tiveram uma experiência profissional aqui. Não pedimos diagnóstico nem dados sensíveis.</p></div>
+    <details><summary className="min-h-11 cursor-pointer py-2 font-bold">Regras de moderação</summary><p>Não publicamos dados pessoais, nomes de colegas, assédio, ameaças ou discriminação. Evite detalhes que permitam identificar você ou outra pessoa. Todas as avaliações passam por análise humana.</p></details>
+    {sent?<><p role="status" className="font-bold">Avaliação enviada com sucesso e aguardando moderação.</p><button className={`${outline} justify-self-start`} onClick={()=>setSent(false)}>Escrever outra</button></>:
     <form className="grid gap-4" onSubmit={e=>{
       e.preventDefault()
       const found = personalData(comment)

@@ -1,21 +1,21 @@
 import { useState } from 'react'
 import CompanyCard from './CompanyCard'
-import { companies } from './data'
+import type { Company } from './data'
 
 const input = 'min-h-11 w-full rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 py-2 font-normal'
 const unique = (list:string[]) => [...new Set(list)].sort((a,b)=>a.localeCompare(b,'pt-BR'))
-const selects = [
-  ['sector','Área de atuação',unique(companies.map(c=>c.sector))],
-  ['city','Localização',unique(companies.map(c=>c.city))],
-  ['size','Porte da empresa',['Pequena','Média','Grande']],
-  ['model','Modelo de trabalho',['Presencial','Híbrido','Remoto']],
-  ['feature','Acessibilidade',unique(companies.flatMap(c=>c.features))],
-] as const
 const empty = { name:'', sector:'', city:'', size:'', model:'', feature:'', seal:false, reviewed:false }
 
-export default function Companies({active,open,seal}:{active:boolean;open:(name:string,reviews?:boolean)=>void;seal:()=>void}) {
+export default function Companies({active,companies,open,seal}:{active:boolean;companies:Company[];open:(name:string,reviews?:boolean)=>void;seal:()=>void}) {
   const [f,setF] = useState(empty)
   const [openFilters,setOpenFilters] = useState(false)
+  const selects = [
+    ['sector','Área de atuação',unique(companies.map(c=>c.sector))],
+    ['city','Localização',unique(companies.map(c=>c.city))],
+    ['size','Porte da empresa',unique(['Pequena','Média','Grande',...companies.map(c=>c.size)])],
+    ['model','Modelo de trabalho',unique(['Presencial','Híbrido','Remoto',...companies.map(c=>c.model)])],
+    ['feature','Acessibilidade',unique(companies.flatMap(c=>c.features))],
+  ] as const
   const norm = (t:string) => t.normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase()
   const shown = companies.filter(c=>norm(c.name).includes(norm(f.name.trim()))
     &&(!f.sector||c.sector===f.sector)&&(!f.city||c.city===f.city)&&(!f.size||c.size===f.size)&&(!f.model||c.model===f.model)
@@ -24,7 +24,6 @@ export default function Companies({active,open,seal}:{active:boolean;open:(name:
   const total = chips.length
   return <div hidden={!active}><div className="grid gap-6">
     <p className="text-[1.15em]">Descubra como as empresas acolhem, incluem e valorizam mulheres com deficiência.</p>
-    <p className="rounded-xl bg-[var(--rose-soft)] p-3 text-[.95em] font-bold">Demonstração: empresas, notas, avaliações e selos são fictícios.</p>
     <search className="grid gap-3">
       <div className="flex flex-wrap items-end gap-3">
         <label className="grid min-w-0 flex-1 gap-1 font-bold sm:min-w-64">Pesquise pelo nome de uma empresa.<input type="search" className={input} value={f.name} onChange={e=>setF({...f,name:e.target.value})}/></label>
