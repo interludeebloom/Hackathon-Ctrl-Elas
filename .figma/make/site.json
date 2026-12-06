@@ -1,0 +1,10 @@
+{
+  "description": "Acessible platform where women and people with disabilities find services, connect with clients, share referrals, and discover compatible work opportunities.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
