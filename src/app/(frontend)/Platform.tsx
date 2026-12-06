@@ -5,6 +5,7 @@ import CommunityCarousel from './CommunityCarousel'
 import CompanyCard, { SealMark } from './CompanyCard'
 import Companies from './Companies'
 import CompanyPage from './CompanyPage'
+import CompanyProfilePage from './CompanyProfilePage'
 import SealPage from './SealPage'
 import { companies as initialCompanies, type Company, type Review } from './data'
 import PathArt from './PathArt'
@@ -79,6 +80,7 @@ export default function App() {
   const [checks,setChecks]=useState<Record<string,CheckEntry>>({})
   const [companyList,setCompanyList]=useState<Company[]>(initialCompanies)
   const [companyName,setCompanyName]=useState(initialCompanies[0].name)
+  const [accountName,setAccountName]=useState('Ateliê Horizonte')
   const [pending,setPending]=useState<Record<string,Review[]>>({})
   const company=companyList.find(c=>c.name===companyName)??companyList[0]
   const sealOf=(name:string)=>companyList.find(c=>c.name===name)?.seal
@@ -178,7 +180,7 @@ export default function App() {
       <Opportunities active={view==='Vagas'} jobs={jobs} profile={profile} open={openJob} apply={applyJob} editProfile={()=>go('Meu perfil')} publish={()=>go('Empresa')}/>
       {view==='Madrinha'&&<div className="mx-auto grid w-full max-w-md min-w-0 gap-4">{mentorPhone}</div>}
       {view==='Madrinhas'&&<Mentors current={mentorName} exclude={hasCompanyMentor?companyMentorName:undefined} choose={n=>{setMentorName(n);selectChat('comunidade');setChatScreen('chat');setChatOpenKey(k=>k+1);setChatOpen(true);go('Meu perfil')}}/>}
-      <div hidden={view!=='Entrar'}><Signup go={go} profile={profile} finishCompany={c=>{setCompanyList(list=>list.some(x=>x.name.toLowerCase()===c.name.toLowerCase())?list:[c,...list]);setDraft(d=>({...d,company:c.name}));go('Empresa');setStatus(`Cadastro da empresa ${c.name} concluído com sucesso! Agora você já pode publicar uma vaga.`)}} finish={p=>{setProfile(p);setMentorName('');setUnread(0);setUnreadCompany(0);setHasCompanyMentor(false);setChats({});go('Meu perfil');setStatus('Cadastro concluído com sucesso! Bem-vinda ao Acessa Elas.')}}/></div>
+      <div hidden={view!=='Entrar'}><Signup go={go} profile={profile} finishCompany={c=>{setCompanyList(list=>list.some(x=>x.name.toLowerCase()===c.name.toLowerCase())?list:[c,...list]);setDraft(d=>({...d,company:c.name}));setAccountName(c.name);go('Painel da empresa');setStatus(`Cadastro da empresa ${c.name} concluído com sucesso!`)}} finish={p=>{setProfile(p);setMentorName('');setUnread(0);setUnreadCompany(0);setHasCompanyMentor(false);setChats({});go('Meu perfil');setStatus('Cadastro concluído com sucesso! Bem-vinda ao Acessa Elas.')}}/></div>
       {['Vaga','Candidatura'].includes(view)&&<nav aria-label="Etapas da jornada" className="max-w-2xl"><ol className="flex flex-wrap items-center gap-2 text-[.9em]">{['Vaga','Candidatura'].map((step,i)=>{const active=view===step;const passed=view==='Candidatura'&&i===0;return <li key={step} aria-current={active?'step':undefined} className="inline-flex items-center gap-2">{i>0&&<span aria-hidden="true" className="text-[var(--muted)]">›</span>}<span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-semibold ${active?'bg-[var(--accent)] text-[var(--on)]':passed?'bg-[#dcfce7] text-[#14532d]':'bg-[var(--tint)] text-[var(--muted)]'}`}><span aria-hidden="true">{passed?'✓':i+1}</span>{step}</span></li>})}</ol></nav>}
       {view==='Vaga'&&<section className={`${panel} grid max-w-2xl gap-4`}><p className="font-bold">{job.company}</p>{sealOf(job.company)==='Selo concedido'&&<SealMark seal="Selo concedido"/>}{sealOf(job.company)&&<button className={`${button} justify-self-start`} onClick={()=>openCompany(job.company)}>Conhecer empresa</button>}<p><strong>Tarefas:</strong> {job.work}</p><p><strong>Local:</strong> {job.location}</p><p><strong>Adaptações:</strong> {job.access}</p><p><strong>Comunicação:</strong> {job.communication}. Não pedimos diagnóstico.</p>
         {job===initialJob&&<details><summary className="min-h-11 cursor-pointer py-2 font-semibold">Selo de compromisso</summary><p>Critérios verificados: não pedir diagnóstico, informar adaptações disponíveis e oferecer acompanhamento de madrinha interna.</p></details>}
@@ -199,6 +201,7 @@ export default function App() {
         <Actions>{applyStep>0&&<button type="button" className={button} onClick={()=>{setApplyStep(0);focus()}}>Passo anterior</button>}<button className={primary}>{applyStep===0?'Continuar':'Concluir candidatura'}</button></Actions></>}
       </form>}
       {view==='Acompanhamento'&&<FollowUp hired={hired} companyName={hired?job.company:profile.company} communityMentor={mentor} companyMentor={companyMentor} unreadCommunity={unread} unreadCompany={unreadCompany} checks={checks} onSaveCheck={(m,entry,finished)=>{setChecks(prev=>({...prev,[m]:entry}));setStatus(finished?'Todos os check-ins concluídos com sucesso!':`Check-in de ${m.toLowerCase()} registrado com sucesso.`)}} onOpenChat={openChat} onStatus={setStatus}/>}
+      {view==='Painel da empresa'&&<CompanyProfilePage key={accountName} active initialData={{name:accountName}} onPublishJob={()=>go('Empresa')} onExploreWomenView={()=>go('Vagas')}/>}
       {view==='Empresa'&&<section className={`${panel} grid max-w-2xl gap-4`}>
         <h2 className="text-[1.2em] font-bold">Cadastrar empresa e publicar vaga</h2><p>Descreva o trabalho e as adaptações. Não peça diagnóstico.</p>
         <form className="grid gap-3" onSubmit={e=>{e.preventDefault();const next={...draft,date:new Date().toLocaleDateString('pt-BR')};setJobs([...jobs,next]);openJob(next);setDraft(emptyDraft);setStatus('Vaga publicada com sucesso!')}}>{([['company','Nome da empresa'],['title','Título da vaga'],['area','Área profissional'],['work','Tarefas'],['requirements','Requisitos (separe por vírgulas)'],['location','Localização'],['access','Adaptações oferecidas']] as const).map(([key,label])=><Field key={key} label={label} value={draft[key]} change={v=>setDraft({...draft,[key]:v})}/>)}<Choice label="Modalidade" value={draft.mode} options={['Presencial','Híbrido','Remoto']} change={v=>setDraft({...draft,mode:v})}/><label className="grid gap-1 font-semibold">Faixa salarial (opcional)<input className={field} value={draft.salary} onChange={e=>setDraft({...draft,salary:e.target.value})}/></label><Choice label="Forma de comunicação" value={draft.communication} options={methods} change={v=>setDraft({...draft,communication:v})}/><button className={`${primary} justify-self-start`}>Publicar vaga</button></form>

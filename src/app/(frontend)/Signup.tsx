@@ -10,7 +10,7 @@ const steps = [
 ]
 const companySteps = [
   [['company','Nome da empresa (opcional)','text'],['contact','Nome da pessoa responsável (opcional)','text'],['city','Cidade (opcional)','text'],['state','Estado (opcional)','text']],
-  [['sector','Setor de atuação (opcional)','text'],['size','Número de pessoas na empresa (opcional)','text'],['site','Site (opcional)','text'],['mode','Modelo de trabalho (presencial, híbrido ou remoto)','text']],
+  [['sector','Setor de atuação (opcional)','text'],['size','Número de pessoas na empresa (opcional)','text'],['site','Site (opcional)','text'],['mode','Modelo de trabalho (presencial, híbrido ou remoto) (opcional)','text']],
   [['practices','Práticas de acessibilidade e inclusão que já existem (opcional)','text'],['plans','O que a empresa pretende melhorar (opcional)','text']],
 ]
 const explain = [
