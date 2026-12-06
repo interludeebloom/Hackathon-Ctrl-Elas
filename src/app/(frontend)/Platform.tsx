@@ -125,10 +125,10 @@ export default function App() {
           <ul className="divide-y divide-[var(--soft)] border-y border-[var(--soft)]">{seed.slice(0,3).map(p=><li key={p.id} className="grid gap-2 py-5 md:grid-cols-[14rem_1fr] md:gap-8"><div><h3 className="font-bold">{p.name}</h3><p className="text-[var(--muted)]">{p.role}</p></div><p className="line-clamp-2">{p.text}</p></li>)}</ul>
           <button className={`${primary} justify-self-start`} onClick={()=>go('Feed')}>Ir para a comunidade</button>
         </section>
-      </>:view==='Entrar'?null:<div className="bg-[var(--blue-soft)] py-10"><div key={view} data-enter className={`${wrap} grid justify-items-start gap-4`}>
+      </>:view==='Entrar'?null:<div className="bg-[var(--blue-soft)]"><div key={view} data-enter className={`${wrap} flex flex-wrap items-center gap-x-5 gap-y-2 py-4`}>
         {history.length>1&&<button className={button} onClick={back}>← Voltar</button>}
-        <p className={eyebrow}>Acessa Elas</p><h1 className={title}>{heading}</h1>
-      </div></div>}
+        <div className="grid gap-0.5"><p className="text-[.75em] font-bold uppercase tracking-[.14em] text-[var(--rose)]">Acessa Elas</p><h1 className="text-[1.7em] font-bold leading-tight tracking-tight md:text-[2em]">{heading}</h1></div>
+      </div><span key={`faixa-${view}`} aria-hidden="true" className="faixa-titulo block h-1 bg-[var(--rose)]"/></div>}
       <div className={view==='Início'?'':`${wrap} grid gap-5 py-10`}>
       <Companies active={view==='Empresas'} open={openCompany} seal={()=>go('Selo')}/>
       {view==='Página da empresa'&&<CompanyPage key={company.name} company={company} jobs={jobs.filter(j=>j.company===company.name)} openJob={openJob} seal={()=>go('Selo')} pending={pending[company.name]??[]} submit={r=>setPending(p=>({...p,[company.name]:[...(p[company.name]??[]),r]}))}/>}
