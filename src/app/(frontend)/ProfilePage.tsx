@@ -9,7 +9,20 @@ const menu = [['edit','Informações'],['photos','Capa e foto'],['open','Como po
 const availability = ['Vagas de trabalho','Projetos freelance','Mentoria','Palestras']
 const lines = (t:string) => t.split('\n').map(x=>x.trim()).filter(Boolean)
 
-export default function ProfilePage({profile:p,save,unread,mentor,go}:{profile:Profile;save:(p:Profile)=>void;unread:number;mentor?:Mentor;go:(v:string)=>void}) {
+// Escolhe o ícone do selo pelo assunto da conquista.
+function badgeIcon(text:string) {
+  const t = text.toLowerCase()
+  if (/oficina|palestra|aula|curso|workshop/.test(t)) return <><path d="M3 4h18v11H3zM12 15v4M8 20h8"/><path d="m10 7.5 4 2-4 2z"/></>
+  if (/prêmio|premi|destaque|vencedor/.test(t)) return <path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6"/>
+  if (/mentor|madrinha|apoi/.test(t)) return <path d="M12 21s-7-4.4-9-9.2C1.6 8 4 5 7 5c2 0 3.4 1 5 3 1.6-2 3-3 5-3 3 0 5.4 3 4 6.8C19 16.6 12 21 12 21z"/>
+  if (/artigo|publica|livro|escrev/.test(t)) return <path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21V5M8 8h7M8 11h5"/>
+  return <><circle cx="12" cy="9" r="5"/><path d="m9 13-2 8 5-3 5 3-2-8"/></>
+}
+
+type Madrinha = {role:'comunidade'|'empresa';label:string;mentor?:Mentor;unread:number}
+
+export default function ProfilePage({profile:p,save,madrinhas,openChat,go}:{profile:Profile;save:(p:Profile)=>void;madrinhas:Madrinha[];openChat:(role:'comunidade'|'empresa')=>void;go:(v:string)=>void}) {
+  const mine = madrinhas.filter(m=>m.mentor)
   const [panel,setPanel] = useState('')
   const [draft,setDraft] = useState(p)
   const [section,setSection] = useState({title:'',text:''})
@@ -22,13 +35,16 @@ export default function ProfilePage({profile:p,save,unread,mentor,go}:{profile:P
   const check = (checked:boolean,change:(v:boolean)=>void,label:string) => <label key={label} className="flex min-h-11 cursor-pointer items-center gap-2"><input type="checkbox" className="size-5 shrink-0" checked={checked} onChange={e=>change(e.target.checked)}/>{label}</label>
   const missing = ([['Foto de perfil',p.photo],['Sobre',p.about],['Experiências',p.experience],['Formação',p.education],['Habilidades',p.skills],['Portfólio',p.portfolio],['Conquistas',p.achievements]] as const).filter(([,v])=>!v).map(([k])=>k)
   const posts = seed.filter(x=>x.name===p.name)
+  const badges = (value:string) => lines(value).length ? <ul aria-label="Selos de conquistas" className="grid grid-cols-2 gap-4 sm:grid-cols-3">{lines(value).map(x=><li key={x} className="grid content-start justify-items-center gap-2 text-center">
+    <span aria-hidden="true" className="grid size-20 place-items-center rounded-full border-4 border-[var(--rose)] bg-[var(--rose-soft)] text-[var(--rose)] shadow-[var(--shadow)]"><svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round">{badgeIcon(x)}</svg></span>
+    <span className="font-bold leading-snug">{x}</span></li>)}</ul> : <p className="text-[var(--muted)]">Ainda não preenchido.</p>
   const card = (title:string,children:React.ReactNode) => <section key={title} className={`${box} grid gap-3`}><h2 className={heading}>{title}</h2>{children}</section>
   const list = (value:string) => lines(value).length ? <ul className="divide-y divide-[var(--soft)]">{lines(value).map(x=><li key={x} className="py-3 first:pt-0 last:pb-0">{x}</li>)}</ul> : <p className="text-[var(--muted)]">Ainda não preenchido.</p>
 
   return <div className="mx-auto grid w-full max-w-3xl grid-cols-[minmax(0,1fr)] gap-4">
     <section aria-label="Identificação" className="overflow-hidden rounded-2xl border border-[var(--soft)] bg-[var(--surface)]">
       <div className="relative h-36 bg-[var(--blue-soft)] sm:h-48">
-        {p.cover&&<img src={p.cover} alt="Capa do perfil" className="size-full object-cover"/>}
+        <img src={p.cover || '/banner-perfil.png'} alt="Capa do perfil" className="size-full object-cover" />
       </div>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-3 px-5 pb-6 text-center sm:px-7">
         <div className="relative flex justify-center">
@@ -39,7 +55,7 @@ export default function ProfilePage({profile:p,save,unread,mentor,go}:{profile:P
         <p className="text-[1.1em]">{p.title}</p>
         <p className="text-[var(--muted)]">{[p.company,lines(p.education)[0],p.city].filter(Boolean).join(' · ')}</p>
         <dl className="grid gap-3 py-1 sm:grid-cols-3">{[
-          ['Minha madrinha',mentor?mentor.name:'Ainda não tenho',mentor?mentor.area:'Conheça as madrinhas'],
+          [mine.length>1?'Minhas madrinhas':'Minha madrinha',mine.length>1?'2 madrinhas':mine[0]?.mentor?.name??'Ainda não tenho',mine.length>1?'Comunidade e empresa':mine[0]?.label??'Conheça as madrinhas'],
           ['Mulheres que indiquei',p.referrals>0?`${p.referrals} ${p.referrals===1?'mulher':'mulheres'}`:'Nenhuma ainda',p.referrals>=3?'1 já foi contratada':p.referrals>0?'Em andamento':'Indique uma vaga'],
           ['Posso apoiar com',p.openTo.includes('Mentoria')?'Mentoria':p.openTo[0]??'A definir',p.openTo.includes('Mentoria')&&p.area?`para iniciantes em ${p.area.toLowerCase()}`:'Veja como colaborar'],
         ].map(([k,v,d],i)=><div key={k} className={`grid content-start gap-1 rounded-2xl p-4 ${i===1?'bg-[var(--rose-soft)]':'bg-[var(--blue-soft)]'}`}><dt className="text-[.85em] text-[var(--muted)]">{k}</dt><dd className="text-[1.15em] font-bold leading-tight">{v}</dd><dd className="text-[.9em]">{d}</dd></div>)}</dl>
@@ -76,11 +92,11 @@ export default function ProfilePage({profile:p,save,unread,mentor,go}:{profile:P
       <button className="min-h-12 justify-self-start rounded-full bg-[var(--care)] px-7 text-[1.05em] font-bold text-[var(--on)] hover:brightness-110" onClick={()=>go('Acompanhamento')}>Abrir meu acompanhamento <span aria-hidden="true">→</span></button>
     </section>
 
-    <button className="flex flex-wrap items-center gap-4 rounded-2xl bg-[#87445f] p-5 text-left text-white" onClick={()=>go('Madrinha')}>
-      <svg aria-hidden="true" viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round"><path d="M4 5h16v11H9l-5 4zM8 9h8M8 12h5"/></svg>
-      <span className="grid flex-1 gap-1"><span className="text-[1.3em] font-bold">Minha madrinha</span><span>Converse com sua madrinha e receba apoio na sua trajetória profissional.</span></span>
-      {!!mentor&&unread>0&&<span className="rounded-full bg-white px-3 py-1 font-bold text-[#87445f]">{unread} {unread===1?'mensagem não lida':'mensagens não lidas'}</span>}
-    </button>
+    <section aria-label="Minhas madrinhas" className="grid gap-3 sm:grid-cols-2">{madrinhas.map(m=><button key={m.role} className={`grid content-start gap-2 rounded-2xl p-5 text-left text-white ${m.role==='empresa'?'bg-[#315f86]':'bg-[#87445f]'}`} onClick={()=>openChat(m.role)}>
+      <span className="flex items-center gap-3"><svg aria-hidden="true" viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round"><path d="M4 5h16v11H9l-5 4zM8 9h8M8 12h5"/></svg><span className="text-[1.2em] font-bold">{m.label}</span></span>
+      <span>{m.mentor?`${m.mentor.name} · ${m.mentor.area}`:'Você ainda não tem uma madrinha aqui.'}</span>
+      <span className="flex flex-wrap items-center gap-3"><span className="font-bold underline underline-offset-4">{m.mentor?'Conversar':'Saiba mais'} →</span>{!!m.mentor&&m.unread>0&&<span className={`rounded-full bg-white px-3 py-0.5 text-[.9em] font-bold ${m.role==='empresa'?'text-[#315f86]':'text-[#87445f]'}`}>{m.unread} {m.unread===1?'mensagem não lida':'mensagens não lidas'}</span>}</span>
+    </button>)}</section>
 
     {card('Minha história',<p className="whitespace-pre-line">{p.about||'Ainda não preenchido.'}</p>)}
     {card('Como trabalho melhor',<><p>{p.mode} · contato por {p.contact.toLowerCase()}</p>{p.showDisability&&p.needs&&<ul aria-label="Recursos de acessibilidade" className="flex flex-wrap gap-2">{p.needs.split(',').map(x=>x.trim()).filter(Boolean).map(x=><li key={x} className="rounded-full bg-[var(--rose-soft)] px-4 py-2 font-bold text-[var(--rose)]">{x}</li>)}</ul>}</>)}
@@ -89,8 +105,8 @@ export default function ProfilePage({profile:p,save,unread,mentor,go}:{profile:P
     {card('Formação',list(p.education))}
     {card('Habilidades',<ul className="flex flex-wrap gap-2">{p.skills.split(',').map(x=>x.trim()).filter(Boolean).map(x=><li key={x} className="rounded-full bg-[var(--blue-soft)] px-4 py-2 font-bold">{x}</li>)}</ul>)}
     {card('Portfólio',list(p.portfolio))}
-    {card('Conquistas',list(p.achievements))}
-        {p.extra.map(x=>card(x.title,<p className="whitespace-pre-line">{x.text}</p>))}
+    {card('Conquistas',badges(p.achievements))}
+    {p.extra.map(x=>card(x.title,<p className="whitespace-pre-line">{x.text}</p>))}
     <div className="flex flex-wrap gap-2"><button className={button} onClick={()=>go('Indicações')}>Indique e fortaleça</button></div>
   </div>
 }
