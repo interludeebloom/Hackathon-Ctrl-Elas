@@ -138,3 +138,15 @@ button:disabled { cursor: not-allowed; }
 [data-theme] { --care: #1f6b5c; --care-soft: #dcefe9; }
 [data-theme="escuro"] { --care: #8fd9c4; --care-soft: #17332d; }
 [data-theme="contraste"], [data-access~="dark"] { --care: #ffeb66; --care-soft: #1c1c1c; }
+
+/* Fundo da página de cadastro (some nos modos escuro e de alto contraste, para não prejudicar a leitura). */
+.fundo-cadastro { background: url("/fundo-cadastro.jpg") center / cover no-repeat; }
+[data-access~="dark"] .fundo-cadastro { display: none; }
+
+/* Seletor "Sou mulher / Sou empresa": o destaque desliza e a frase do título troca com suavidade. */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes troca-frase { from { opacity: 0; transform: translateY(14px); } }
+  [data-theme]:not([data-access~="still"]) .troca-frase { animation: troca-frase .9s cubic-bezier(.22,1,.36,1); }
+  [data-theme]:not([data-access~="still"]) .seletor-tipo { transition: transform .9s cubic-bezier(.45,.05,.2,1); }
+  [data-theme]:not([data-access~="still"]) .texto-tipo { transition: color .8s; }
+}

@@ -21,6 +21,8 @@ const explain = [
   ['Como retirar o consentimento?','No mesmo lugar, a qualquer momento, sem perder o acesso.'],
 ]
 
+const freeMail = /@(gmail|hotmail|outlook|yahoo|icloud|live|bol|uol|msn|proton|protonmail)\./i
+const cnpjMask = (v:string) => v.replace(/\D/g,'').slice(0,14).replace(/^(\d{2})(\d)/,'$1.$2').replace(/^(\d{2})\.(\d{3})(\d)/,'$1.$2.$3').replace(/\.(\d{3})(\d)/,'.$1/$2').replace(/(\d{4})(\d)/,'$1-$2')
 const input = 'min-h-12 w-full rounded-lg border border-[var(--text)] bg-[var(--surface)] px-4 font-normal'
 const big = 'min-h-14 w-full rounded-full bg-[var(--rose)] px-6 text-[1.05em] font-bold text-[var(--on)] hover:brightness-110'
 const inline = 'font-bold text-[var(--rose)] underline-offset-4 hover:underline'
@@ -29,6 +31,9 @@ export default function Signup({profile,finish,finishCompany,go}:{profile:Profil
   const [mode,setMode] = useState<'Cadastrar'|'Entrar'>('Cadastrar')
   // 0 = acesso (e-mail e senha); 1 a 3 = etapas do cadastro
   const [kind,setKind] = useState<'mulher'|'empresa'>('mulher')
+  // Ao passar o cursor (ou focar), a frase e o destaque mostram a opção; ao sair, voltam para a escolhida.
+  const [preview,setPreview] = useState<'mulher'|'empresa'|null>(null)
+  const shown = preview??kind
   const [step,setStep] = useState(0)
   const [data,setData] = useState<Record<string,string>>({})
   const [show,setShow] = useState(false)
@@ -43,7 +48,12 @@ export default function Signup({profile,finish,finishCompany,go}:{profile:Profil
   function next() {
     const found:string[] = []
     if (step===0) {
-      if (!/^\S+@\S+\.\S+$/.test(data.email??'')) found.push('Escreva um e-mail no formato nome@exemplo.com.')
+      if (kind==='empresa') {
+        const digits = (data.cnpj??'').replace(/\D/g,'')
+        if (digits.length!==14||/^(\d)\1+$/.test(digits)) found.push('Escreva o CNPJ da empresa com 14 números.')
+        if (!/^\S+@\S+\.\S+$/.test(data.email??'')) found.push('Escreva o e-mail corporativo no formato nome@suaempresa.com.br.')
+        else if (freeMail.test(data.email)) found.push('Use o e-mail da empresa, não um e-mail pessoal (Gmail, Hotmail, Outlook e parecidos).')
+      } else if (!/^\S+@\S+\.\S+$/.test(data.email??'')) found.push('Escreva um e-mail no formato nome@exemplo.com.')
       if ((data.password??'').length<8) found.push('A senha precisa ter pelo menos 8 caracteres.')
     }
     const company = kind==='empresa'
@@ -56,21 +66,27 @@ export default function Signup({profile,finish,finishCompany,go}:{profile:Profil
     if (step===2&&!company&&!data.area?.trim()) found.push('Informe sua área profissional.')
     if (step===3&&!company&&data.disability?.trim()&&!consent) found.push('Para guardar a informação sobre deficiência, marque o consentimento. Ou apague o campo.')
     setErrors(found); setMessage(''); if (found.length) return
-    if (mode==='Entrar') { setData({}); setShow(false); setMessage('Entrada simulada. Contas reais ainda não existem nesta prévia.'); return }
+    if (mode==='Entrar') { setData({}); setShow(false); setMessage(kind==='empresa'?'Entrada da empresa simulada. Contas reais ainda não existem nesta prévia.':'Entrada simulada. Contas reais ainda não existem nesta prévia.'); return }
     if (step<3) { setData(d=>({...d,password:''})); setShow(false); setStep(step+1); return }
     if (kind==='empresa') { const name = data.company.trim(); restart('Cadastrar'); setConsent(false); finishCompany(name); return }
     finish({...profile,name:data.name.trim(),title:data.area,city:`${data.city} · ${data.state}`,area:data.area,skills:data.skills??'',experience:data.experience??'',education:data.education??'',portfolio:data.portfolio??'',about:'',achievements:'',interests:data.preferences??'',needs:data.needs??'',useNeeds,disability:data.disability?.trim()??'',consent,showDisability:false,company:'',referrals:0,openTo:[],extra:[],photo:'',cover:''})
     restart('Cadastrar'); setConsent(false); setUseNeeds(false)
   }
   const check = (value:boolean,change:(v:boolean)=>void,label:string) => <label className="flex min-h-11 cursor-pointer items-center gap-3"><input type="checkbox" className="size-6 shrink-0 accent-[var(--rose)]" checked={value} onChange={e=>change(e.target.checked)}/>{label}</label>
-  return <div className="mx-auto grid w-full max-w-3xl grid-cols-[minmax(0,1fr)] justify-items-center gap-6">
-    <h1 className="text-center text-[1.8em] font-bold leading-tight md:text-[2.2em]">{mode==='Entrar'?'Entrar no Acessa Elas':kind==='empresa'?'Cadastre sua empresa no Acessa Elas':'Cadastre-se no Acessa Elas — é grátis!'}</h1>
+  return <div className="relative isolate mx-auto grid w-full max-w-3xl grid-cols-[minmax(0,1fr)] justify-items-center gap-6">
+    <span aria-hidden="true" className="fundo-cadastro pointer-events-none absolute -inset-y-10 left-1/2 -z-10 w-screen -translate-x-1/2"/>
+    <h1 className="text-center text-[1.8em] font-bold leading-tight md:text-[2.2em]"><span key={mode==='Entrar'?'entrar':shown} className="troca-frase inline-block">{mode==='Entrar'?(shown==='empresa'?'Entrar na área da empresa':'Entrar no Acessa Elas'):shown==='empresa'?'Cadastre sua empresa no Acessa Elas':'Cadastre-se no Acessa Elas — é grátis!'}</span></h1>
     <form noValidate className="grid w-full max-w-lg grid-cols-[minmax(0,1fr)] gap-5 rounded-xl bg-[var(--surface)] p-6 shadow-[var(--shadow)] sm:p-10" onSubmit={e=>{e.preventDefault();next()}}>
       {step===0?<>
-        {mode==='Cadastrar'&&<fieldset className="grid gap-2"><legend className="mb-1 font-bold">Você é:</legend><div className="grid grid-cols-2 gap-2 rounded-full bg-[var(--rose-soft)] p-1">{([['mulher','Sou mulher'],['empresa','Sou empresa']] as const).map(([id,label])=><label key={id} className={`flex min-h-12 cursor-pointer items-center justify-center rounded-full px-3 text-center font-bold has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--text)] ${kind===id?'bg-[var(--rose)] text-[var(--on)]':'text-[var(--rose)]'}`}><input type="radio" name="tipo" className="sr-only" checked={kind===id} onChange={()=>choose(id)}/>{label}</label>)}</div></fieldset>}
-        <label className="grid gap-2 font-bold">E-mail<input type="email" autoComplete="off" className={input} value={data.email??''} onChange={e=>set('email',e.target.value)}/></label>
+        <fieldset className="grid gap-2"><legend className="mb-1 font-bold">{mode==='Entrar'?'Entrar como:':'Você é:'}</legend><div className="relative grid grid-cols-2 gap-2 rounded-full bg-[var(--rose-soft)] p-1" onMouseLeave={()=>setPreview(null)}>
+          <span aria-hidden="true" className="seletor-tipo pointer-events-none absolute inset-y-1 left-1 w-[calc(50%-.5rem)] rounded-full bg-[var(--rose)]" style={{transform:shown==='empresa'?'translateX(calc(100% + .5rem))':'none'}}/>
+          {([['mulher','Sou mulher'],['empresa','Sou empresa']] as const).map(([id,label])=><label key={id} onMouseEnter={()=>setPreview(id)} className={`texto-tipo relative flex min-h-12 cursor-pointer items-center justify-center rounded-full px-3 text-center font-bold has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--text)] ${shown===id?'text-[var(--on)]':'text-[var(--rose)]'}`}><input type="radio" name="tipo" className="sr-only" checked={kind===id} onChange={()=>choose(id)} onFocus={()=>setPreview(id)} onBlur={()=>setPreview(null)}/>{label}</label>)}
+        </div></fieldset>
+        {kind==='empresa'&&<label className="grid gap-2 font-bold">CNPJ da empresa<input inputMode="numeric" autoComplete="off" placeholder="00.000.000/0000-00" maxLength={18} className={input} value={data.cnpj??''} onChange={e=>set('cnpj',cnpjMask(e.target.value))}/></label>}
+        <label className="grid gap-2 font-bold">{kind==='empresa'?'E-mail corporativo':'E-mail'}<input type="email" autoComplete="off" className={input} value={data.email??''} onChange={e=>set('email',e.target.value)}/></label>
         <div className="grid gap-2"><label htmlFor="senha" className="font-bold">Senha (mínimo de 8 caracteres)</label><div className="relative"><input id="senha" type={show?'text':'password'} autoComplete="off" className={`${input} pr-28`} value={data.password??''} onChange={e=>set('password',e.target.value)}/><button type="button" className={`absolute inset-y-0 right-1 min-w-20 rounded-lg px-3 ${inline}`} aria-pressed={show} onClick={()=>setShow(!show)}>{show?'Ocultar':'Exibir'}<span className="sr-only"> senha</span></button></div></div>
         {check(remember,setRemember,'Lembrar dos meus dados (simulado)')}
+        {kind==='empresa'&&<p className="text-center text-[.85em] text-[var(--muted)]">O acesso é da pessoa responsável pela empresa. O CNPJ e o e-mail corporativo serão conferidos (simulado).</p>}
         {mode==='Cadastrar'&&<p className="text-center text-[.85em] text-[var(--muted)]">Ao clicar em “Aceite e cadastre-se”, você aceita os <button type="button" className={`${inline} min-h-6`} onClick={()=>go('Termos de uso')}>Termos de uso</button> e a <button type="button" className={`${inline} min-h-6`} onClick={()=>go('Privacidade')}>Política de Privacidade</button> do Acessa Elas.</p>}
       </>:<>
         <h2 className={heading}>Etapa {step} de 3: {(kind==='empresa'?['Dados da empresa','Sobre a empresa','Inclusão']:['Seus dados','Seu perfil profissional','Acessibilidade'])[step-1]}</h2><progress aria-label="Progresso do cadastro" max={3} value={step} className="w-full accent-[var(--rose)]"/>
@@ -84,9 +100,11 @@ export default function Signup({profile,finish,finishCompany,go}:{profile:Profil
       <button className={big}>{mode==='Entrar'?'Entrar':step===0?'Aceite e cadastre-se':step<3?'Continuar':'Concluir cadastro'}</button>
       {step>0&&<button type="button" className={`${button} justify-self-center`} onClick={()=>{setStep(step-1);setErrors([])}}>Voltar uma etapa</button>}
       {step===0&&<>
+        {kind==='mulher'&&<>
         <div className="flex items-center gap-5"><span className="h-px flex-1 bg-[var(--line)] opacity-40"/>ou<span className="h-px flex-1 bg-[var(--line)] opacity-40"/></div>
         <button type="button" className="flex min-h-14 w-full items-center justify-center gap-3 rounded-full border border-[var(--line)] bg-[var(--surface)] px-5 font-bold hover:bg-[var(--rose-soft)]" onClick={()=>setMessage('Continuar com o Google: funcionalidade prevista para integração. Ainda não está ativa.')}><svg aria-hidden="true" viewBox="0 0 48 48" className="size-6 shrink-0"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.2 5.4-4.7 7.1l7.6 5.9c4.4-4.1 6.9-10.1 6.9-17.5z"/><path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 0 1 0-9.4l-7.9-6.1a24 24 0 0 0 0 21.6l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg><span>Continuar com o Google</span></button>
-        <p className="pt-3 text-center">{mode==='Entrar'?'Ainda não faz parte do Acessa Elas?':'Já faz parte do Acessa Elas?'} <button type="button" className={`${inline} min-h-11 px-1`} onClick={()=>restart(mode==='Entrar'?'Cadastrar':'Entrar')}>{mode==='Entrar'?'Cadastre-se':'Entrar'}</button></p>
+        </>}
+        <p className="pt-3 text-center">{kind==='empresa'?(mode==='Entrar'?'Sua empresa ainda não está no Acessa Elas?':'Sua empresa já faz parte do Acessa Elas?'):mode==='Entrar'?'Ainda não faz parte do Acessa Elas?':'Já faz parte do Acessa Elas?'} <button type="button" className={`${inline} min-h-11 px-1`} onClick={()=>restart(mode==='Entrar'?'Cadastrar':'Entrar')}>{mode==='Entrar'?(kind==='empresa'?'Cadastre a empresa':'Cadastre-se'):'Entrar'}</button></p>
       </>}
     </form>
     <p className="text-center">Gostaria de divulgar uma vaga da sua empresa? <button type="button" className={`${inline} min-h-11 px-1`} onClick={()=>go('Empresa')}>Publicar vaga</button></p>
