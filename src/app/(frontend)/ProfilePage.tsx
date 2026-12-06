@@ -51,7 +51,7 @@ export default function ProfilePage({profile:p,save,unread,mentor,go}:{profile:P
 
     {panel&&<form id="painel-perfil" tabIndex={-1} className={`${box} grid scroll-mt-28 gap-4`} onSubmit={e=>{e.preventDefault()
       if(panel==='section'){ if(!section.title.trim()||!section.text.trim()) return; save({...p,extra:[...p.extra,{title:section.title.trim(),text:section.text.trim()}]}) } else save(draft)
-      setPanel(''); setMessage('Perfil atualizado nesta sessão.')}}>
+      setPanel(''); setMessage('Perfil atualizado com sucesso.')}}>
       <div role="group" aria-label="O que você quer editar?" className="flex flex-wrap gap-2">{menu.map(([id,label])=><button type="button" key={id} className={`${button} ${panel===id?'!bg-[var(--blue-soft)] underline underline-offset-4':''}`} aria-pressed={panel===id} onClick={()=>{if(panel!==id)open(id)}}>{label}</button>)}</div>
       {panel==='photos'&&<><h2 className={heading}>Capa e foto</h2>{image('cover','Capa')}{image('photo','Foto de perfil')}</>}
       {panel==='edit'&&<><h2 className={heading}>Editar perfil</h2>{editable.map(([k,label])=><label key={k} className="grid gap-1 font-bold">{label}{long.includes(k)?<textarea rows={3} className={field} value={draft[k]} onChange={e=>setDraft({...draft,[k]:e.target.value})}/>:<input required={k==='name'} className={field} value={draft[k]} onChange={e=>setDraft({...draft,[k]:e.target.value})}/>}</label>)}</>}

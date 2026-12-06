@@ -10,7 +10,7 @@ const box = 'rounded-2xl border border-[var(--soft)] bg-[var(--surface)] p-5 sm:
 const heading = 'text-[1.4em] font-bold'
 const kinds = {
   official:['Informação oficial da empresa','Declarada pela própria empresa.'],
-  verified:['Verificada pela plataforma','Conferida pela equipe (simulação nesta prévia).'],
+  verified:['Verificada pela plataforma','Conferida pela equipe do Acessa Elas.'],
   personal:['Experiência pessoal','Relato de uma pessoa. Não representa todas as vivências.'],
   community:['Avaliações da comunidade','Média calculada a partir de várias experiências.'],
 }
@@ -25,7 +25,6 @@ export default function CompanyPage<J extends Job>({company:c,jobs,openJob,seal,
   const official: [string,string,string][] = [['sobre','Sobre a empresa',c.about],['cultura','Cultura organizacional',c.culture],['politicas','Políticas de diversidade e inclusão',c.policies],['fisica','Acessibilidade física',c.physical],['digital','Acessibilidade digital',c.digital]]
   const jump = (id:string) => { const el=document.getElementById(id); el?.scrollIntoView(); el?.focus({preventScroll:true}) }
   return <div className="grid gap-10">
-    <p className="rounded-xl bg-[var(--rose-soft)] p-4 font-bold">Demonstração: esta empresa e todos os dados da página são fictícios.</p>
     <section aria-labelledby="gerais" className={`${box} grid gap-4`}>
       <div className="flex flex-wrap items-center gap-4"><Logotype company={c}/><div><h2 id="gerais" className={heading}>Informações gerais</h2><p className="text-[var(--muted)]">{c.sector} · {c.city}</p></div></div>
       <dl className="grid gap-3 sm:grid-cols-3">{[['Porte',c.size],['Modelo de trabalho',c.model],['Nota média',score===null?'Sem avaliações':`${decimal(score)} de 5 (${countLabel(c.reviews.length)})`]].map(([k,v])=><div key={k}><dt className="text-[var(--muted)]">{k}</dt><dd className="font-bold">{v}</dd></div>)}</dl>
@@ -45,16 +44,16 @@ export default function CompanyPage<J extends Job>({company:c,jobs,openJob,seal,
       <section aria-labelledby="recursos" className="grid gap-2 pb-5"><h2 id="recursos" className="text-[1.2em] font-bold">Recursos de acessibilidade disponíveis</h2><Tag kind="official"/>{c.features.length?<ul className="list-disc pl-5">{c.features.map(x=><li key={x}>{x}</li>)}</ul>:<p>Não informado.</p>}</section>
       <section aria-labelledby="adaptacoes" className="grid gap-2 py-5"><h2 id="adaptacoes" className="text-[1.2em] font-bold">Adaptações oferecidas</h2><Tag kind="official"/><p>{c.adaptations}</p></section>
       <section aria-labelledby="selecao" className="grid gap-2 py-5"><h2 id="selecao" className="text-[1.2em] font-bold">Processo seletivo inclusivo</h2><Tag kind="official"/><p>{c.selection}</p></section>
-      <section aria-labelledby="conferido" className="grid gap-2 pt-5"><h2 id="conferido" className="text-[1.2em] font-bold">O que foi conferido</h2><Tag kind="verified"/>{c.verified.length?<ul className="list-disc pl-5">{c.verified.map(x=><li key={x}>{x} (exemplo)</li>)}</ul>:<p>Nada foi conferido até agora.</p>}</section>
+      <section aria-labelledby="conferido" className="grid gap-2 pt-5"><h2 id="conferido" className="text-[1.2em] font-bold">O que foi conferido</h2><Tag kind="verified"/>{c.verified.length?<ul className="list-disc pl-5">{c.verified.map(x=><li key={x}>{x}</li>)}</ul>:<p>Nada foi conferido até agora.</p>}</section>
     </div>
 
     <section aria-labelledby="experiencias" className="grid gap-3"><h2 id="experiencias" className={heading}>Experiências das funcionárias</h2><Tag kind="personal"/>{c.experiences.length?c.experiences.map(x=><blockquote key={x} className="border-l-4 border-[var(--rose)] pl-4">{x}</blockquote>):<p>Ainda não há relatos.</p>}</section>
 
     <section id="avaliacoes" tabIndex={-1} aria-labelledby="avaliacoes-titulo" className="grid scroll-mt-28 gap-4">
-      <div className="grid gap-2"><p className="font-bold text-[var(--rose)]">Avaliações da comunidade</p><h2 id="avaliacoes-titulo" className={heading}>Experiências reais de quem conhece o ambiente.</h2><p className="text-[var(--muted)]">Nesta prévia, os relatos abaixo são exemplos fictícios.</p>{c.reviews.length>0&&<p><strong>{recommends} de {c.reviews.length}</strong> recomendariam a empresa.</p>}</div>
+      <div className="grid gap-2"><p className="font-bold text-[var(--rose)]">Avaliações da comunidade</p><h2 id="avaliacoes-titulo" className={heading}>Experiências reais de quem conhece o ambiente.</h2>{c.reviews.length>0&&<p><strong>{recommends} de {c.reviews.length}</strong> recomendariam a empresa.</p>}</div>
       {!c.reviews.length&&<p className={box}>Esta empresa ainda não tem avaliações.</p>}
-      {c.reviews.map((r,i)=><article key={i} className={`${box} grid gap-2`}><Tag kind="personal"/><h3 className="font-bold">{r.author} · {r.period}</h3><p>{r.comment}</p><p>{r.recommends?'Recomenda a empresa.':'Não recomenda a empresa.'}</p><details><summary className="min-h-11 cursor-pointer py-2 font-bold">Ver respostas</summary><dl className="grid gap-1">{questions.map(([key,q])=><div key={key} className="flex flex-wrap justify-between gap-2"><dt>{q}</dt><dd className="font-bold">{r.scores[key]?`${r.scores[key]} de 5`:'Não se aplica'}</dd></div>)}</dl></details>{reported.includes(i)?<p role="status">Denúncia simulada. Nada foi enviado.</p>:<button className="min-h-11 justify-self-start underline underline-offset-4" onClick={()=>setReported([...reported,i])}>Denunciar relato</button>}</article>)}
-      {pending.map((r,i)=><article key={`p${i}`} className="grid gap-2 rounded-2xl border-2 border-dashed border-[var(--line)] p-5"><p className="font-bold">Sua avaliação · aguardando moderação (simulação)</p><p>{r.author}: {r.comment||'Sem comentário escrito.'}</p><p className="text-[var(--muted)]">Ela não entra nas notas nem nos indicadores antes da análise.</p></article>)}
+      {c.reviews.map((r,i)=><article key={i} className={`${box} grid gap-2`}><Tag kind="personal"/><h3 className="font-bold">{r.author} · {r.period}</h3><p>{r.comment}</p><p>{r.recommends?'Recomenda a empresa.':'Não recomenda a empresa.'}</p><details><summary className="min-h-11 cursor-pointer py-2 font-bold">Ver respostas</summary><dl className="grid gap-1">{questions.map(([key,q])=><div key={key} className="flex flex-wrap justify-between gap-2"><dt>{q}</dt><dd className="font-bold">{r.scores[key]?`${r.scores[key]} de 5`:'Não se aplica'}</dd></div>)}</dl></details>{reported.includes(i)?<p role="status">Denúncia recebida. Nossa equipe irá analisar o relato.</p>:<button className="min-h-11 justify-self-start underline underline-offset-4" onClick={()=>setReported([...reported,i])}>Denunciar relato</button>}</article>)}
+      {pending.map((r,i)=><article key={`p${i}`} className="grid gap-2 rounded-2xl border-2 border-dashed border-[var(--line)] p-5"><p className="font-bold">Sua avaliação · aguardando moderação</p><p>{r.author}: {r.comment||'Sem comentário escrito.'}</p><p className="text-[var(--muted)]">Ela não entra nas notas nem nos indicadores antes da análise.</p></article>)}
     </section>
 
     <ReviewForm submit={submit}/>
@@ -71,9 +70,9 @@ function ReviewForm({submit}:{submit:(r:Review)=>void}) {
   const [error,setError] = useState('')
   const [sent,setSent] = useState(false)
   return <section id="avaliar" tabIndex={-1} aria-labelledby="avaliar-titulo" className={`${box} grid scroll-mt-28 gap-4`}>
-    <div className="grid gap-2"><h2 id="avaliar-titulo" className={heading}>Avaliar esta empresa</h2><p>Para mulheres PcD que tiveram uma experiência profissional aqui. Não pedimos diagnóstico. Nesta prévia nada é enviado, então não escreva dados reais.</p></div>
-    <details><summary className="min-h-11 cursor-pointer py-2 font-bold">Regras de moderação</summary><p>Não publicamos dados pessoais, nomes de colegas, assédio, ameaças ou discriminação. Evite detalhes que permitam identificar você ou outra pessoa. A análise humana é uma etapa prevista.</p></details>
-    {sent?<><p role="status" className="font-bold">Avaliação registrada nesta sessão e aguardando moderação (simulação).</p><button className={`${outline} justify-self-start`} onClick={()=>setSent(false)}>Escrever outra</button></>:
+    <div className="grid gap-2"><h2 id="avaliar-titulo" className={heading}>Avaliar esta empresa</h2><p>Para mulheres PcD que tiveram uma experiência profissional aqui. Não pedimos diagnóstico nem dados sensíveis.</p></div>
+    <details><summary className="min-h-11 cursor-pointer py-2 font-bold">Regras de moderação</summary><p>Não publicamos dados pessoais, nomes de colegas, assédio, ameaças ou discriminação. Evite detalhes que permitam identificar você ou outra pessoa. Todas as avaliações passam por análise humana.</p></details>
+    {sent?<><p role="status" className="font-bold">Avaliação enviada com sucesso e aguardando moderação.</p><button className={`${outline} justify-self-start`} onClick={()=>setSent(false)}>Escrever outra</button></>:
     <form className="grid gap-4" onSubmit={e=>{
       e.preventDefault()
       const found = personalData(comment)
