@@ -10,7 +10,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties, type Reac
   no canto inferior direito (← ↻ ↗ →). Passadores de slide (PageUp/PageDown) funcionam mesmo assim.
 */
 
-type Demo = { src: string; title: string }
+type Demo = { src: string; title: string; fallback: string }
 type Slide = {
   id: string
   title: string
@@ -26,8 +26,8 @@ const SLIDE_W = 1280
 const SLIDE_H = 720
 
 // Rotas relativas reais do app: funcionam em localhost e no deploy. Nunca apontam para /pitch.
-const DEMO_1: Demo = { src: '/?intro=0', title: 'Site do AcessaElas ao vivo: acesso e escolha de empresas' }
-const DEMO_2: Demo = { src: '/?aba=vagas&intro=0', title: 'Site do AcessaElas ao vivo: da vaga à permanência' }
+const DEMO_1: Demo = { src: '/?intro=0', title: 'Site do AcessaElas ao vivo: acesso e escolha de empresas', fallback: '/pitch/demo-inicio.png' }
+const DEMO_2: Demo = { src: '/?aba=vagas&intro=0', title: 'Site do AcessaElas ao vivo: da vaga à permanência', fallback: '/pitch/demo-vagas.png' }
 
 const Kicker = ({ children, pink }: { children: ReactNode; pink?: boolean }) => (
   <p className={`kicker${pink ? ' pink' : ''}`}>{children}</p>
@@ -392,6 +392,7 @@ function LiveSite({
           tabIndex={active ? 0 : -1}
         />
       )}
+      <img className="demo-print" src={demo.fallback} alt={demo.title} width={1280} height={720} />
       <div className="demo-pill" role="toolbar" aria-label="Controles da demonstração">
         <button type="button" onClick={() => onStep(-1)} aria-label="Slide anterior" title="Slide anterior">←</button>
         <button type="button" onClick={onReload} aria-label="Recarregar a demonstração" title="Recarregar a demo">↻</button>
