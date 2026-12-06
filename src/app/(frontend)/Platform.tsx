@@ -134,7 +134,7 @@ export default function App() {
       {view==='Página da empresa'&&<CompanyPage key={company.name} company={company} jobs={jobs.filter(j=>j.company===company.name)} openJob={openJob} seal={()=>go('Selo')} pending={pending[company.name]??[]} submit={r=>setPending(p=>({...p,[company.name]:[...(p[company.name]??[]),r]}))}/>}
       {view==='Selo'&&<SealPage/>}
       {pages[view]&&<section className={`${panel} grid max-w-2xl gap-4`}>{pages[view].map(t=><p key={t}>{t}</p>)}</section>}
-      {view==='Meu perfil'&&<ProfilePage profile={profile} save={setProfile} unread={unread} hasMentor={!!mentor} go={go}/>}
+      {view==='Meu perfil'&&<ProfilePage profile={profile} save={setProfile} unread={unread} mentor={mentor} go={go}/>}
       <Opportunities active={view==='Vagas'} jobs={jobs} profile={profile} open={openJob} apply={applyJob} editProfile={()=>go('Meu perfil')} publish={()=>go('Empresa')}/>
       {view==='Madrinha'&&<Chat key={mentorName} mentor={mentor} messages={chats[mentorName]??[]} send={m=>setChats(c=>({...c,[mentorName]:[...(c[mentorName]??[]),m]}))} find={()=>go('Madrinhas')} leave={()=>{setMentorName('');setUnread(0)}}/>}
       {view==='Madrinhas'&&<Mentors current={mentorName} choose={n=>{setMentorName(n);go('Madrinha')}}/>}
