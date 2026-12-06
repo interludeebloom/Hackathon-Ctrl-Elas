@@ -63,7 +63,11 @@ export default function App() {
   const [status,setStatus]=useState('')
   const [profile,setProfile]=useState(exampleProfile)
   const [mentorName,setMentorName]=useState(mentors[0].name)
+<<<<<<< HEAD
   const [chats,setChats]=useState<Record<string,Message[]>>({[mentors[0].name]:[{mine:false,text:'Oi, Larissa! Como foi sua semana?'},{mine:false,text:'Se quiser, podemos revisar seu portfólio juntas.'}],[companyMentorName]:[{mine:false,text:'Oi, Larissa! Aqui é a Paula, sua madrinha no Estúdio Maré. Seja bem-vinda!'}]})
+=======
+  const [chats,setChats]=useState<Record<string,Message[]>>({[mentors[0].name]:[{mine:false,text:'Oi, Clara! Como foi sua semana?',time:'09:14'},{mine:false,text:'Se quiser, podemos revisar seu portfólio juntas.',time:'09:16'}],[companyMentorName]:[{mine:false,text:'Oi, Clara! Aqui é a Paula, sua madrinha no Estúdio Maré. Seja bem-vinda!',time:'10:05'}]})
+>>>>>>> eac596f (Atualização da acessibilidade e persona do Acessa Elas)
   const [unread,setUnread]=useState(2)
   const [unreadCompany,setUnreadCompany]=useState(1)
   const [hasCompanyMentor,setHasCompanyMentor]=useState(true)
