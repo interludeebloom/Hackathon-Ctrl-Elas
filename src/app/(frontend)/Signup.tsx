@@ -9,8 +9,8 @@ const steps = [
   [['preferences','Preferências de acessibilidade (opcional)','text'],['needs','Necessidades de adaptação (opcional, separe por vírgulas)','text'],['disability','Informação sobre deficiência (opcional)','text']],
 ]
 const companySteps = [
-  [['company','Nome da empresa','text'],['contact','Nome da pessoa responsável','text'],['city','Cidade','text'],['state','Estado','text']],
-  [['sector','Setor de atuação','text'],['size','Número de pessoas na empresa','text'],['site','Site (opcional)','text'],['mode','Modelo de trabalho (presencial, híbrido ou remoto)','text']],
+  [['company','Nome da empresa (opcional)','text'],['contact','Nome da pessoa responsável (opcional)','text'],['city','Cidade (opcional)','text'],['state','Estado (opcional)','text']],
+  [['sector','Setor de atuação (opcional)','text'],['size','Número de pessoas na empresa (opcional)','text'],['site','Site (opcional)','text'],['mode','Modelo de trabalho (presencial, híbrido ou remoto)','text']],
   [['practices','Práticas de acessibilidade e inclusão que já existem (opcional)','text'],['plans','O que a empresa pretende melhorar (opcional)','text']],
 ]
 const explain = [
@@ -22,7 +22,6 @@ const explain = [
   ['Como retirar o consentimento?','No mesmo lugar, a qualquer momento, sem perder o acesso.'],
 ]
 
-const freeMail = /@(gmail|hotmail|outlook|yahoo|icloud|live|bol|uol|msn|proton|protonmail)\./i
 const cnpjMask = (v:string) => v.replace(/\D/g,'').slice(0,14).replace(/^(\d{2})(\d)/,'$1.$2').replace(/^(\d{2})\.(\d{3})(\d)/,'$1.$2.$3').replace(/\.(\d{3})(\d)/,'.$1/$2').replace(/(\d{4})(\d)/,'$1-$2')
 const input = 'min-h-12 w-full rounded-lg border border-[var(--text)] bg-[var(--surface)] px-4 font-normal'
 const big = 'min-h-14 w-full rounded-full bg-[var(--tom)] px-6 text-[1.05em] font-bold text-[var(--on)] hover:brightness-110'
@@ -30,9 +29,7 @@ const inline = 'font-bold text-[var(--tom)] underline-offset-4 hover:underline'
 
 export default function Signup({profile,finish,finishCompany,go}:{profile:Profile;finish:(p:Profile)=>void;finishCompany:(c:Company)=>void;go:(v:string)=>void}) {
   const [mode,setMode] = useState<'Cadastrar'|'Entrar'>('Cadastrar')
-  // 0 = acesso (e-mail e senha); 1 a 3 = etapas do cadastro
   const [kind,setKind] = useState<'mulher'|'empresa'>('mulher')
-  // Ao passar o cursor (ou focar), a frase e o destaque mostram a opção; ao sair, voltam para a escolhida.
   const [preview,setPreview] = useState<'mulher'|'empresa'|null>(null)
   const shown = preview??kind
   const [step,setStep] = useState(0)
@@ -48,42 +45,73 @@ export default function Signup({profile,finish,finishCompany,go}:{profile:Profil
   function restart(next:'Cadastrar'|'Entrar') { setMode(next); setStep(0); setErrors([]); setMessage(''); setShow(false); setData({}) }
   function next() {
     const found:string[] = []
-    if (step===0) {
-      if (kind==='empresa') {
-        const digits = (data.cnpj??'').replace(/\D/g,'')
-        if (digits.length!==14||/^(\d)\1+$/.test(digits)) found.push('Escreva o CNPJ da empresa com 14 números.')
-        if (!/^\S+@\S+\.\S+$/.test(data.email??'')) found.push('Escreva o e-mail corporativo no formato nome@suaempresa.com.br.')
-        else if (freeMail.test(data.email)) found.push('Use o e-mail da empresa, não um e-mail pessoal (Gmail, Hotmail, Outlook e parecidos).')
-      } else if (!/^\S+@\S+\.\S+$/.test(data.email??'')) found.push('Escreva um e-mail no formato nome@exemplo.com.')
-      if ((data.password??'').length<8) found.push('A senha precisa ter pelo menos 8 caracteres.')
-    }
     const company = kind==='empresa'
-    if (step===1) {
-      if (company) { if (!data.company?.trim()) found.push('Escreva o nome da empresa.'); if (!data.contact?.trim()) found.push('Escreva o nome da pessoa responsável.') }
-      else if (!data.name?.trim()) found.push('Escreva seu nome.')
-      if (!data.city?.trim()||!data.state?.trim()) found.push('Informe cidade e estado.')
+
+    // Para empresa, nada é obrigatório: pode avançar ou concluir mesmo deixando campos vazios.
+    if (!company) {
+      if (step===0) {
+        if (!/^\S+@\S+\.\S+$/.test(data.email??'')) found.push('Escreva um e-mail no formato nome@exemplo.com.')
+        if ((data.password??'').length<8) found.push('A senha precisa ter pelo menos 8 caracteres.')
+      }
+      if (step===1) {
+        if (!data.name?.trim()) found.push('Escreva seu nome.')
+        if (!data.city?.trim()||!data.state?.trim()) found.push('Informe cidade e estado.')
+      }
+      if (step===2&&!data.area?.trim()) found.push('Informe sua área profissional.')
+      if (step===3&&data.disability?.trim()&&!consent) found.push('Para guardar a informação sobre deficiência, marque o consentimento. Ou apague o campo.')
     }
-    if (step===2&&company&&!data.sector?.trim()) found.push('Informe o setor de atuação.')
-    if (step===2&&!company&&!data.area?.trim()) found.push('Informe sua área profissional.')
-    if (step===3&&!company&&data.disability?.trim()&&!consent) found.push('Para guardar a informação sobre deficiência, marque o consentimento. Ou apague o campo.')
+
     setErrors(found); setMessage(''); if (found.length) return
-    if (mode==='Entrar') { setData({}); setShow(false); setMessage(kind==='empresa'?'Acesso da empresa realizado com sucesso!':'Acesso realizado com sucesso! Bem-vinda de volta.'); return }
+    if (mode==='Entrar') {
+      setData({}); setShow(false)
+      if (company) {
+        const name = data.company?.trim() || 'Ateliê Horizonte'
+        finishCompany({
+          name,
+          initials: initials(name) || 'AE',
+          sector: data.sector?.trim() || 'Design e comunicação',
+          city: data.city?.trim() && data.state?.trim() ? `${data.city.trim()} · ${data.state.trim()}` : 'Brasília · DF',
+          size: data.size?.trim() || 'Pequena',
+          model: data.mode?.trim() || 'Híbrido',
+          seal: 'Selo concedido',
+          sealNote: 'Acesso corporativo autenticado na plataforma Acessa Elas.',
+          features: ['Intérprete de Libras sob demanda', 'Leitor de tela compatível'],
+          about: 'Empresa cadastrada na plataforma Acessa Elas.',
+          culture: 'Ambiente colaborativo e acessível.',
+          policies: 'Políticas de inclusão cadastradas pela empresa.',
+          physical: 'Acesso em nível e espaços adaptados.',
+          digital: 'Ferramentas digitais acessíveis.',
+          adaptations: 'Adaptações conforme necessidade da profissional.',
+          selection: 'Processos seletivos acessíveis.',
+          experiences: [],
+          verified: [],
+          reviews: [],
+        })
+        return
+      }
+      setMessage('Acesso realizado com sucesso! Bem-vinda de volta.'); return
+    }
     if (step<3) { setData(d=>({...d,password:''})); setShow(false); setStep(step+1); return }
-    if (kind==='empresa') {
-      const name = data.company.trim()
+    if (company) {
+      const name = data.company?.trim() || 'Ateliê Horizonte'
       const practices = data.practices?.trim() ?? ''
       const plans = data.plans?.trim() ?? ''
+      const cityLabel = data.city?.trim() || data.state?.trim()
+        ? `${data.city?.trim() || 'Brasília'} · ${data.state?.trim() || 'DF'}`
+        : 'Brasília · DF'
       const newCompany: Company = {
         name,
-        initials: initials(name) || name.slice(0,2).toUpperCase(),
-        sector: data.sector.trim(),
-        city: `${data.city.trim()} · ${data.state.trim()}`,
+        initials: initials(name) || 'AE',
+        sector: data.sector?.trim() || 'Design e comunicação',
+        city: cityLabel,
         size: data.size?.trim() || 'Pequena',
         model: data.mode?.trim() || 'Híbrido',
-        seal: consent ? 'Em avaliação' : 'Sem certificação',
-        sealNote: consent ? 'Solicitação de avaliação para o selo Good to Work em andamento.' : 'Empresa cadastrada na plataforma.',
-        features: practices ? practices.split(',').map(s=>s.trim()).filter(Boolean) : ['Cadastro recente'],
-        about: plans ? `Compromisso com inclusão: ${plans}` : 'Empresa cadastrada na plataforma Acessa Elas.',
+        seal: consent ? 'Selo concedido' : 'Em avaliação',
+        sealNote: consent
+          ? 'Selo Good to Work ativo para demonstração no painel da empresa.'
+          : 'Solicitação de avaliação para o selo Good to Work em andamento.',
+        features: practices ? practices.split(',').map(s=>s.trim()).filter(Boolean) : ['Cadastro recente', 'Acessibilidade em configuração'],
+        about: plans ? `Compromisso com inclusão: ${plans}` : 'Empresa cadastrada na plataforma Acessa Elas com foco em inclusão de mulheres e pessoas com deficiência.',
         culture: practices || 'Informações em preenchimento.',
         policies: 'Políticas de inclusão cadastradas pela empresa.',
         physical: 'Informações em preenchimento.',
@@ -100,7 +128,6 @@ export default function Signup({profile,finish,finishCompany,go}:{profile:Profil
     restart('Cadastrar'); setConsent(false); setUseNeeds(false)
   }
   const check = (value:boolean,change:(v:boolean)=>void,label:string) => <label className="flex min-h-11 cursor-pointer items-center gap-3"><input type="checkbox" className="size-6 shrink-0 accent-[var(--tom)]" checked={value} onChange={e=>change(e.target.checked)}/>{label}</label>
-  // Mulher: rosa. Empresa: azul. As cores do formulário seguem a opção escolhida.
   const tema = {'--tom':kind==='empresa'?'var(--blue)':'var(--rose)','--tom-soft':kind==='empresa'?'var(--blue-soft)':'var(--rose-soft)'} as CSSProperties
   return <div style={tema} className="tema-cadastro relative isolate mx-auto grid w-full max-w-3xl grid-cols-[minmax(0,1fr)] justify-items-center gap-6">
     <span aria-hidden="true" className="fundo-cadastro pointer-events-none absolute -inset-y-10 left-1/2 -z-10 w-screen -translate-x-1/2"/>
@@ -111,17 +138,17 @@ export default function Signup({profile,finish,finishCompany,go}:{profile:Profil
           <span aria-hidden="true" className="seletor-tipo pointer-events-none absolute inset-y-1 left-1 w-[calc(50%-.5rem)] rounded-full bg-[var(--tom)]" style={{transform:shown==='empresa'?'translateX(calc(100% + .5rem))':'none'}}/>
           {([['mulher','Sou mulher'],['empresa','Sou empresa']] as const).map(([id,label])=><label key={id} onMouseEnter={()=>setPreview(id)} className={`texto-tipo relative flex min-h-12 cursor-pointer items-center justify-center rounded-full px-3 text-center font-bold has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--text)] ${shown===id?'text-[var(--on)]':'text-[var(--tom)]'}`}><input type="radio" name="tipo" className="sr-only" checked={kind===id} onChange={()=>choose(id)} onFocus={()=>setPreview(id)} onBlur={()=>setPreview(null)}/>{label}</label>)}
         </div></fieldset>
-        {kind==='empresa'&&<label className="grid gap-2 font-bold">CNPJ da empresa<input inputMode="numeric" autoComplete="off" placeholder="00.000.000/0000-00" maxLength={18} className={input} value={data.cnpj??''} onChange={e=>set('cnpj',cnpjMask(e.target.value))}/></label>}
-        <label className="grid gap-2 font-bold">{kind==='empresa'?'E-mail corporativo':'E-mail'}<input type="email" autoComplete="off" className={input} value={data.email??''} onChange={e=>set('email',e.target.value)}/></label>
-        <div className="grid gap-2"><label htmlFor="senha" className="font-bold">Senha (mínimo de 8 caracteres)</label><div className="relative"><input id="senha" type={show?'text':'password'} autoComplete="off" className={`${input} pr-28`} value={data.password??''} onChange={e=>set('password',e.target.value)}/><button type="button" className={`absolute inset-y-0 right-1 min-w-20 rounded-lg px-3 ${inline}`} aria-pressed={show} onClick={()=>setShow(!show)}>{show?'Ocultar':'Exibir'}<span className="sr-only"> senha</span></button></div></div>
+        {kind==='empresa'&&<label className="grid gap-2 font-bold">CNPJ da empresa (opcional)<input inputMode="numeric" autoComplete="off" placeholder="00.000.000/0000-00" maxLength={18} className={input} value={data.cnpj??''} onChange={e=>set('cnpj',cnpjMask(e.target.value))}/></label>}
+        <label className="grid gap-2 font-bold">{kind==='empresa'?'E-mail corporativo (opcional)':'E-mail'}<input type="email" autoComplete="off" className={input} value={data.email??''} onChange={e=>set('email',e.target.value)}/></label>
+        <div className="grid gap-2"><label htmlFor="senha" className="font-bold">{kind==='empresa'?'Senha (opcional)':'Senha (mínimo de 8 caracteres)'}</label><div className="relative"><input id="senha" type={show?'text':'password'} autoComplete="off" className={`${input} pr-28`} value={data.password??''} onChange={e=>set('password',e.target.value)}/><button type="button" className={`absolute inset-y-0 right-1 min-w-20 rounded-lg px-3 ${inline}`} aria-pressed={show} onClick={()=>setShow(!show)}>{show?'Ocultar':'Exibir'}<span className="sr-only"> senha</span></button></div></div>
         {check(remember,setRemember,'Lembrar dos meus dados')}
-        {kind==='empresa'&&<p className="text-center text-[.85em] text-[var(--muted)]">O acesso é da pessoa responsável pela empresa. O CNPJ e o e-mail corporativo serão verificados.</p>}
+        {kind==='empresa'&&<p className="text-center text-[.85em] text-[var(--muted)]">O preenchimento dos campos é livre: você pode avançar direto para o painel da empresa.</p>}
         {mode==='Cadastrar'&&<p className="text-center text-[.85em] text-[var(--muted)]">Ao clicar em “Aceite e cadastre-se”, você aceita os <button type="button" className={`${inline} min-h-6`} onClick={()=>go('Termos de uso')}>Termos de uso</button> e a <button type="button" className={`${inline} min-h-6`} onClick={()=>go('Privacidade')}>Política de Privacidade</button> do Acessa Elas.</p>}
       </>:<>
         <h2 className={heading}>Etapa {step} de 3: {(kind==='empresa'?['Dados da empresa','Sobre a empresa','Inclusão']:['Seus dados','Seu perfil profissional','Acessibilidade'])[step-1]}</h2><progress aria-label="Progresso do cadastro" max={3} value={step} className="w-full accent-[var(--tom)]"/>
         {step===3&&kind==='mulher'&&<div className="grid gap-2 rounded-lg bg-[var(--tom-soft)] p-4"><h3 className="font-bold">Deficiência é um dado pessoal sensível</h3><dl className="grid gap-2">{explain.map(([q,a])=><div key={q}><dt className="font-bold">{q}</dt><dd>{a}</dd></div>)}</dl></div>}
         {(kind==='empresa'?companySteps:steps)[step-1].map(([key,label,type])=><label key={key} className="grid gap-2 font-bold">{label}<input type={type} autoComplete="off" className={input} value={data[key]??''} onChange={e=>set(key,e.target.value)}/></label>)}
-        {step===3&&kind==='empresa'&&check(consent,setConsent,'Quero que a empresa seja avaliada para o selo Good to Work (opcional)')}
+        {step===3&&kind==='empresa'&&check(consent,setConsent,'Ativar selo Good to Work em destaque (opcional)')}
         {step===3&&kind==='mulher'&&<>{check(consent,setConsent,'Consinto em guardar a informação sobre deficiência no meu perfil privado')}{check(useNeeds,setUseNeeds,'Autorizo usar minhas necessidades de adaptação nas recomendações')}</>}
       </>}
       {errors.length>0&&<ul role="alert" className="list-disc pl-5 font-bold text-[var(--rose)]">{errors.map(x=><li key={x}>{x}</li>)}</ul>}
