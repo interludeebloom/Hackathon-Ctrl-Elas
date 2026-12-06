@@ -48,7 +48,7 @@ export default function Signup({profile,finish,go}:{profile:Profile;finish:(p:Pr
     setErrors(found); setMessage(''); if (found.length) return
     if (mode==='Entrar') { setData({}); setShow(false); setMessage('Entrada simulada. Contas reais ainda não existem nesta prévia.'); return }
     if (step<3) { setData(d=>({...d,password:''})); setShow(false); setStep(step+1); return }
-    finish({...profile,name:data.name.trim(),title:data.area,city:`${data.city} · ${data.state}`,area:data.area,skills:data.skills??'',experience:data.experience??'',education:data.education??'',portfolio:data.portfolio??'',about:'',achievements:'',interests:data.preferences??'',needs:data.needs??'',useNeeds,disability:data.disability?.trim()??'',consent,showDisability:false,company:'',connections:0,openTo:[],extra:[],photo:'',cover:''})
+    finish({...profile,name:data.name.trim(),title:data.area,city:`${data.city} · ${data.state}`,area:data.area,skills:data.skills??'',experience:data.experience??'',education:data.education??'',portfolio:data.portfolio??'',about:'',achievements:'',interests:data.preferences??'',needs:data.needs??'',useNeeds,disability:data.disability?.trim()??'',consent,showDisability:false,company:'',referrals:0,openTo:[],extra:[],photo:'',cover:''})
     restart('Cadastrar'); setConsent(false); setUseNeeds(false)
   }
   const check = (value:boolean,change:(v:boolean)=>void,label:string) => <label className="flex min-h-11 cursor-pointer items-center gap-3"><input type="checkbox" className="size-6 shrink-0 accent-[var(--rose)]" checked={value} onChange={e=>change(e.target.checked)}/>{label}</label>
