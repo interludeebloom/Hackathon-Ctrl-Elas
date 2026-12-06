@@ -38,6 +38,8 @@ const pages: Record<string,string[]> = {
   'Termos de uso':['Este é um protótipo de demonstração. Empresas, pessoas, vagas e avaliações são fictícias.','Os termos de uso completos ainda serão redigidos.'],
 }
 const titles: Record<string,string> = {Feed:'Comunidade Acessa Elas',Vagas:'Oportunidades',Empresas:'Conheça as empresas por trás das oportunidades.',Acompanhamento:'Acompanhamento',Madrinha:'Minhas madrinhas',Madrinhas:'Encontre uma madrinha',Indicações:'Indique e fortaleça.',Sobre:'Sobre o Acessa Elas',Entrar:'Entrar ou cadastrar',Empresa:'Publicar vaga'}
+const topViews = new Set(['Início','Empresas','Vagas','Feed','Meu perfil','Entrar'])
+const backLabels: Record<string,string> = {Início:'Início',Empresas:'Explorar empresas',Vagas:'Oportunidades',Feed:'Comunidade','Meu perfil':'Meu perfil',Entrar:'Entrar',Madrinha:'Minhas madrinhas',Madrinhas:'Madrinhas',Empresa:'Publicar vaga',Selo:'Selo Good to Work'}
 
 function Field({label,value,change}: {label:string;value:string;change:(v:string)=>void}) {
   return <label className="grid gap-1 font-semibold">{label}<input required className={field} value={value} onChange={e=>change(e.target.value)}/></label>
@@ -93,6 +95,9 @@ export default function App() {
   const companyMentor:Mentor|undefined=hasCompanyMentor&&base?{...base,area:'Madrinha da empresa · Estúdio Maré (fictício)',bio:'Apresenta a equipe e encaminha pedidos de adaptação.'}:undefined
   useEffect(()=>{if(view!=='Madrinha')return;if(chatWith==='empresa')setUnreadCompany(0);else setUnread(0)},[view,chatWith])
   const heading=view==='Vaga'?job.title:view==='Página da empresa'?company.name:view==='Selo'?'Selo Good to Work — Acessa Elas':titles[view]??view
+  const prev=history[history.length-2]
+  const showBack=!topViews.has(view)&&history.length>1
+  const prevLabel=prev==='Página da empresa'?company.name:prev==='Vaga'?job.title:(backLabels[prev]??prev)
   useEffect(()=>{document.title=view==='Início'?'Acessa Elas':`${heading} · Acessa Elas`},[view,heading])
   return <div lang="pt-BR" data-theme="claro" data-access={access.attrs} style={access.vars} className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
     <div id="site" style={{filter:access.filter||undefined,zoom:access.zoom}} className="bg-[var(--bg)] text-[var(--text)]">
@@ -133,10 +138,9 @@ export default function App() {
           <ul className="divide-y divide-[var(--soft)] border-y border-[var(--soft)]">{seed.slice(0,3).map(p=><li key={p.id} className="grid gap-2 py-5 md:grid-cols-[14rem_1fr] md:gap-8"><div><h3 className="font-bold">{p.name}</h3><p className="text-[var(--muted)]">{p.role}</p></div><p className="line-clamp-2">{p.text}</p></li>)}</ul>
           <button className={`${primary} justify-self-start`} onClick={()=>go('Feed')}>Ir para a comunidade</button>
         </section>
-      </>:view==='Entrar'?null:<div className="bg-[var(--blue-soft)]"><div key={view} data-enter className={`${wrap} flex flex-wrap items-center gap-x-5 gap-y-2 py-4`}>
-        {history.length>1&&<button className={button} onClick={back}>← Voltar</button>}
+      </>:view==='Entrar'?null:<>{showBack&&<nav aria-label="Navegação de retorno" className="border-b border-[var(--soft)] bg-[var(--surface)]"><div className={wrap}><button type="button" onClick={back} className="group -ml-2 inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-[.9em] font-semibold text-[var(--muted)] transition-colors hover:text-[var(--accent)]"><svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="size-4 transition-transform group-hover:-translate-x-0.5"><path d="M12.5 15 7.5 10l5-5"/></svg>Voltar para {prevLabel}</button></div></nav>}<div className="bg-[var(--blue-soft)]"><div key={view} data-enter className={`${wrap} flex flex-wrap items-center gap-x-5 gap-y-2 py-4`}>
         <div className="grid gap-0.5"><p className="text-[.75em] font-bold uppercase tracking-[.14em] text-[var(--rose)]">Acessa Elas</p><h1 className="text-[1.7em] font-bold leading-tight tracking-tight md:text-[2em]">{heading}</h1></div>
-      </div><span key={`faixa-${view}`} aria-hidden="true" className="faixa-titulo block h-1 bg-[var(--rose)]"/></div>}
+      </div><span key={`faixa-${view}`} aria-hidden="true" className="faixa-titulo block h-1 bg-[var(--rose)]"/></div></>}
       <div className={view==='Início'?'':`${wrap} grid gap-5 py-10`}>
       <Companies active={view==='Empresas'} open={openCompany} seal={()=>go('Selo')}/>
       {view==='Página da empresa'&&<CompanyPage key={company.name} company={company} jobs={jobs.filter(j=>j.company===company.name)} openJob={openJob} seal={()=>go('Selo')} pending={pending[company.name]??[]} submit={r=>setPending(p=>({...p,[company.name]:[...(p[company.name]??[]),r]}))}/>}
