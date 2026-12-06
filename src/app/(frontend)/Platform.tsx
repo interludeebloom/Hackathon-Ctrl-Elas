@@ -14,6 +14,7 @@ import { Chat, Mentors, type Message } from './Mentorship'
 import Referrals from './Referrals'
 import Signup from './Signup'
 import useMotion from './useMotion'
+import Intro from './Intro'
 import HowItWorks from './HowItWorks'
 import { exampleJobs, exampleProfile, mentors, type Job } from './people'
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
@@ -137,7 +138,7 @@ export default function App() {
       <Opportunities active={view==='Vagas'} jobs={jobs} profile={profile} open={openJob} apply={applyJob} editProfile={()=>go('Meu perfil')} publish={()=>go('Empresa')}/>
       {view==='Madrinha'&&<Chat key={mentorName} mentor={mentor} messages={chats[mentorName]??[]} send={m=>setChats(c=>({...c,[mentorName]:[...(c[mentorName]??[]),m]}))} find={()=>go('Madrinhas')} leave={()=>{setMentorName('');setUnread(0)}}/>}
       {view==='Madrinhas'&&<Mentors current={mentorName} choose={n=>{setMentorName(n);go('Madrinha')}}/>}
-      <div hidden={view!=='Entrar'}><Signup go={go} profile={profile} finish={p=>{setProfile(p);setMentorName('');setUnread(0);setChats({});go('Meu perfil');setStatus('Cadastro simulado concluído. Nada foi enviado.')}}/></div>
+      <div hidden={view!=='Entrar'}><Signup go={go} profile={profile} finishCompany={name=>{go('Empresa');setStatus(`Cadastro da empresa ${name} concluído (exemplo). Agora você pode publicar uma vaga.`)}} finish={p=>{setProfile(p);setMentorName('');setUnread(0);setChats({});go('Meu perfil');setStatus('Cadastro simulado concluído. Nada foi enviado.')}}/></div>
       {['Vaga','Candidatura'].includes(view)&&<section aria-label="Etapas da jornada" className="rounded-xl bg-[var(--tint)] p-3"><ol className="flex flex-wrap gap-x-5 gap-y-2">{['Vaga','Candidatura'].map((step,i)=><li key={step} aria-current={view===step?'step':undefined} className={view===step?'font-bold underline underline-offset-4':''}>{i+1}. {step}</li>)}</ol></section>}
       {view==='Vaga'&&<section className={`${panel} grid max-w-2xl gap-4`}><p className="font-bold">{job.company}</p>{sealOf(job.company)==='Selo concedido'&&<SealMark seal="Selo concedido"/>}{sealOf(job.company)&&<button className={`${button} justify-self-start`} onClick={()=>openCompany(job.company)}>Conhecer empresa</button>}<p><strong>Tarefas:</strong> {job.work}</p><p><strong>Local:</strong> {job.location}</p><p><strong>Adaptações:</strong> {job.access}</p><p><strong>Comunicação:</strong> {job.communication}. Não pedimos diagnóstico.</p>
         {job===initialJob&&<details><summary className="min-h-11 cursor-pointer py-2 font-semibold">Selo de compromisso</summary><p>Critérios da demo: não pedir diagnóstico, informar adaptações e oferecer uma madrinha interna. Não é uma certificação nem uma avaliação de empresa real.</p></details>}
@@ -180,10 +181,11 @@ export default function App() {
     </footer>
     </div>
     <Accessibility view={view} onStyle={applyAccess}/>
+    <Intro still={access.attrs.split(' ').includes('still')}/>
   </div>
 }
 
-function Logo(){return <svg aria-hidden="true" viewBox="0 0 48 48" className="size-11 shrink-0"><rect width="48" height="48" rx="14" fill="#315F86"/><path d="M34 0a14 14 0 0 1 14 14v20a14 14 0 0 1-14 14H24V0z" fill="#87445F"/><circle cx="18" cy="17" r="5" fill="#fff"/><circle cx="31" cy="17" r="5" fill="#fff"/><path d="M9 37c0-14 18-14 18 0M22 37c0-14 18-14 18 0" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round"/></svg>}
+function Logo(){return <img src="/logo-acessa-elas.png" alt="" aria-hidden="true" width={256} height={256} className="size-11 shrink-0 rounded-xl"/>}
 
 function HeroPhoto(){
   const [loaded,setLoaded]=useState(false)

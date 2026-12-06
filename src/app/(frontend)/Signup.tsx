@@ -7,6 +7,11 @@ const steps = [
   [['area','Área profissional','text'],['skills','Habilidades (separe por vírgulas)','text'],['experience','Experiência','text'],['education','Formação','text'],['portfolio','Portfólio','text']],
   [['preferences','Preferências de acessibilidade (opcional)','text'],['needs','Necessidades de adaptação (opcional, separe por vírgulas)','text'],['disability','Informação sobre deficiência (opcional)','text']],
 ]
+const companySteps = [
+  [['company','Nome da empresa','text'],['contact','Nome da pessoa responsável','text'],['city','Cidade','text'],['state','Estado','text']],
+  [['sector','Setor de atuação','text'],['size','Número de pessoas na empresa','text'],['site','Site (opcional)','text'],['mode','Modelo de trabalho (presencial, híbrido ou remoto)','text']],
+  [['practices','Práticas de acessibilidade e inclusão que já existem (opcional)','text'],['plans','O que a empresa pretende melhorar (opcional)','text']],
+]
 const explain = [
   ['Por que pedimos?','Para ajudar a combinar adaptações, somente se você quiser.'],
   ['Como será usado?','Em recomendações, apenas se você autorizar. Nunca para excluir você de oportunidades.'],
@@ -20,9 +25,10 @@ const input = 'min-h-12 w-full rounded-lg border border-[var(--text)] bg-[var(--
 const big = 'min-h-14 w-full rounded-full bg-[var(--accent)] px-6 text-[1.05em] font-bold text-[var(--on)] hover:brightness-110'
 const inline = 'font-bold text-[var(--accent)] underline-offset-4 hover:underline'
 
-export default function Signup({profile,finish,go}:{profile:Profile;finish:(p:Profile)=>void;go:(v:string)=>void}) {
+export default function Signup({profile,finish,finishCompany,go}:{profile:Profile;finish:(p:Profile)=>void;finishCompany:(name:string)=>void;go:(v:string)=>void}) {
   const [mode,setMode] = useState<'Cadastrar'|'Entrar'>('Cadastrar')
   // 0 = acesso (e-mail e senha); 1 a 3 = etapas do cadastro
+  const [kind,setKind] = useState<'mulher'|'empresa'>('mulher')
   const [step,setStep] = useState(0)
   const [data,setData] = useState<Record<string,string>>({})
   const [show,setShow] = useState(false)
@@ -32,6 +38,7 @@ export default function Signup({profile,finish,go}:{profile:Profile;finish:(p:Pr
   const [errors,setErrors] = useState<string[]>([])
   const [message,setMessage] = useState('')
   const set = (key:string,value:string) => setData({...data,[key]:value})
+  function choose(next:'mulher'|'empresa') { if (next===kind) return; setKind(next); setData(d=>({email:d.email??'',password:d.password??''})); setErrors([]); setMessage(''); setConsent(false) }
   function restart(next:'Cadastrar'|'Entrar') { setMode(next); setStep(0); setErrors([]); setMessage(''); setShow(false); setData({}) }
   function next() {
     const found:string[] = []
@@ -39,33 +46,38 @@ export default function Signup({profile,finish,go}:{profile:Profile;finish:(p:Pr
       if (!/^\S+@\S+\.\S+$/.test(data.email??'')) found.push('Escreva um e-mail no formato nome@exemplo.com.')
       if ((data.password??'').length<8) found.push('A senha precisa ter pelo menos 8 caracteres.')
     }
+    const company = kind==='empresa'
     if (step===1) {
-      if (!data.name?.trim()) found.push('Escreva seu nome.')
+      if (company) { if (!data.company?.trim()) found.push('Escreva o nome da empresa.'); if (!data.contact?.trim()) found.push('Escreva o nome da pessoa responsável.') }
+      else if (!data.name?.trim()) found.push('Escreva seu nome.')
       if (!data.city?.trim()||!data.state?.trim()) found.push('Informe cidade e estado.')
     }
-    if (step===2&&!data.area?.trim()) found.push('Informe sua área profissional.')
-    if (step===3&&data.disability?.trim()&&!consent) found.push('Para guardar a informação sobre deficiência, marque o consentimento. Ou apague o campo.')
+    if (step===2&&company&&!data.sector?.trim()) found.push('Informe o setor de atuação.')
+    if (step===2&&!company&&!data.area?.trim()) found.push('Informe sua área profissional.')
+    if (step===3&&!company&&data.disability?.trim()&&!consent) found.push('Para guardar a informação sobre deficiência, marque o consentimento. Ou apague o campo.')
     setErrors(found); setMessage(''); if (found.length) return
     if (mode==='Entrar') { setData({}); setShow(false); setMessage('Entrada simulada. Contas reais ainda não existem nesta prévia.'); return }
     if (step<3) { setData(d=>({...d,password:''})); setShow(false); setStep(step+1); return }
+    if (kind==='empresa') { const name = data.company.trim(); restart('Cadastrar'); setConsent(false); finishCompany(name); return }
     finish({...profile,name:data.name.trim(),title:data.area,city:`${data.city} · ${data.state}`,area:data.area,skills:data.skills??'',experience:data.experience??'',education:data.education??'',portfolio:data.portfolio??'',about:'',achievements:'',interests:data.preferences??'',needs:data.needs??'',useNeeds,disability:data.disability?.trim()??'',consent,showDisability:false,company:'',referrals:0,openTo:[],extra:[],photo:'',cover:''})
     restart('Cadastrar'); setConsent(false); setUseNeeds(false)
   }
   const check = (value:boolean,change:(v:boolean)=>void,label:string) => <label className="flex min-h-11 cursor-pointer items-center gap-3"><input type="checkbox" className="size-6 shrink-0 accent-[var(--rose)]" checked={value} onChange={e=>change(e.target.checked)}/>{label}</label>
   return <div className="mx-auto grid w-full max-w-3xl grid-cols-[minmax(0,1fr)] justify-items-center gap-6">
-    <h1 className="text-center text-[1.8em] font-bold leading-tight md:text-[2.2em]">{mode==='Entrar'?'Entrar no Acessa Elas':'Cadastre-se no Acessa Elas — é grátis!'}</h1>
+    <h1 className="text-center text-[1.8em] font-bold leading-tight md:text-[2.2em]">{mode==='Entrar'?'Entrar no Acessa Elas':kind==='empresa'?'Cadastre sua empresa no Acessa Elas':'Cadastre-se no Acessa Elas — é grátis!'}</h1>
     <form noValidate className="grid w-full max-w-lg grid-cols-[minmax(0,1fr)] gap-5 rounded-xl bg-[var(--surface)] p-6 shadow-[var(--shadow)] sm:p-10" onSubmit={e=>{e.preventDefault();next()}}>
-      <p className="rounded-lg bg-[var(--rose-soft)] p-3 text-[.9em] font-bold">Cadastro simulado: nada é enviado nem salvo. Use dados inventados e nunca uma senha real.</p>
       {step===0?<>
+        {mode==='Cadastrar'&&<fieldset className="grid gap-2"><legend className="mb-1 font-bold">Você é:</legend><div className="grid grid-cols-2 gap-2 rounded-full bg-[var(--blue-soft)] p-1">{([['mulher','Sou mulher'],['empresa','Sou empresa']] as const).map(([id,label])=><label key={id} className={`flex min-h-12 cursor-pointer items-center justify-center rounded-full px-3 text-center font-bold has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--text)] ${kind===id?'bg-[var(--accent)] text-[var(--on)]':'text-[var(--accent)]'}`}><input type="radio" name="tipo" className="sr-only" checked={kind===id} onChange={()=>choose(id)}/>{label}</label>)}</div></fieldset>}
         <label className="grid gap-2 font-bold">E-mail<input type="email" autoComplete="off" className={input} value={data.email??''} onChange={e=>set('email',e.target.value)}/></label>
         <div className="grid gap-2"><label htmlFor="senha" className="font-bold">Senha (mínimo de 8 caracteres)</label><div className="relative"><input id="senha" type={show?'text':'password'} autoComplete="off" className={`${input} pr-28`} value={data.password??''} onChange={e=>set('password',e.target.value)}/><button type="button" className={`absolute inset-y-0 right-1 min-w-20 rounded-lg px-3 ${inline}`} aria-pressed={show} onClick={()=>setShow(!show)}>{show?'Ocultar':'Exibir'}<span className="sr-only"> senha</span></button></div></div>
         {check(remember,setRemember,'Lembrar dos meus dados (simulado)')}
         {mode==='Cadastrar'&&<p className="text-center text-[.85em] text-[var(--muted)]">Ao clicar em “Aceite e cadastre-se”, você aceita os <button type="button" className={`${inline} min-h-6`} onClick={()=>go('Termos de uso')}>Termos de uso</button> e a <button type="button" className={`${inline} min-h-6`} onClick={()=>go('Privacidade')}>Política de Privacidade</button> do Acessa Elas.</p>}
       </>:<>
-        <h2 className={heading}>Etapa {step} de 3: {['Seus dados','Seu perfil profissional','Acessibilidade'][step-1]}</h2><progress aria-label="Progresso do cadastro" max={3} value={step} className="w-full accent-[var(--accent)]"/>
-        {step===3&&<div className="grid gap-2 rounded-lg bg-[var(--blue-soft)] p-4"><h3 className="font-bold">Deficiência é um dado pessoal sensível</h3><dl className="grid gap-2">{explain.map(([q,a])=><div key={q}><dt className="font-bold">{q}</dt><dd>{a}</dd></div>)}</dl></div>}
-        {steps[step-1].map(([key,label,type])=><label key={key} className="grid gap-2 font-bold">{label}<input type={type} autoComplete="off" className={input} value={data[key]??''} onChange={e=>set(key,e.target.value)}/></label>)}
-        {step===3&&<>{check(consent,setConsent,'Consinto em guardar a informação sobre deficiência nesta sessão')}{check(useNeeds,setUseNeeds,'Autorizo usar minhas necessidades de adaptação nas recomendações')}</>}
+        <h2 className={heading}>Etapa {step} de 3: {(kind==='empresa'?['Dados da empresa','Sobre a empresa','Inclusão']:['Seus dados','Seu perfil profissional','Acessibilidade'])[step-1]}</h2><progress aria-label="Progresso do cadastro" max={3} value={step} className="w-full accent-[var(--accent)]"/>
+        {step===3&&kind==='mulher'&&<div className="grid gap-2 rounded-lg bg-[var(--blue-soft)] p-4"><h3 className="font-bold">Deficiência é um dado pessoal sensível</h3><dl className="grid gap-2">{explain.map(([q,a])=><div key={q}><dt className="font-bold">{q}</dt><dd>{a}</dd></div>)}</dl></div>}
+        {(kind==='empresa'?companySteps:steps)[step-1].map(([key,label,type])=><label key={key} className="grid gap-2 font-bold">{label}<input type={type} autoComplete="off" className={input} value={data[key]??''} onChange={e=>set(key,e.target.value)}/></label>)}
+        {step===3&&kind==='empresa'&&check(consent,setConsent,'Quero que a empresa seja avaliada para o selo Good to Work (opcional)')}
+        {step===3&&kind==='mulher'&&<>{check(consent,setConsent,'Consinto em guardar a informação sobre deficiência nesta sessão')}{check(useNeeds,setUseNeeds,'Autorizo usar minhas necessidades de adaptação nas recomendações')}</>}
       </>}
       {errors.length>0&&<ul role="alert" className="list-disc pl-5 font-bold text-[var(--rose)]">{errors.map(x=><li key={x}>{x}</li>)}</ul>}
       <p role="status" className="font-bold empty:hidden">{message}</p>
@@ -73,7 +85,7 @@ export default function Signup({profile,finish,go}:{profile:Profile;finish:(p:Pr
       {step>0&&<button type="button" className={`${button} justify-self-center`} onClick={()=>{setStep(step-1);setErrors([])}}>Voltar uma etapa</button>}
       {step===0&&<>
         <div className="flex items-center gap-5"><span className="h-px flex-1 bg-[var(--line)] opacity-40"/>ou<span className="h-px flex-1 bg-[var(--line)] opacity-40"/></div>
-        <button type="button" className="min-h-14 w-full rounded-full border border-[var(--line)] bg-[var(--surface)] px-5 font-bold hover:bg-[var(--tint)]" onClick={()=>setMessage('Continuar com o Google: funcionalidade prevista para integração. Ainda não está ativa.')}>Continuar com o Google <span className="font-normal">(previsto)</span></button>
+        <button type="button" className="flex min-h-14 w-full items-center justify-center gap-3 rounded-full border border-[var(--line)] bg-[var(--surface)] px-5 font-bold hover:bg-[var(--tint)]" onClick={()=>setMessage('Continuar com o Google: funcionalidade prevista para integração. Ainda não está ativa.')}><svg aria-hidden="true" viewBox="0 0 48 48" className="size-6 shrink-0"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.2 5.4-4.7 7.1l7.6 5.9c4.4-4.1 6.9-10.1 6.9-17.5z"/><path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 0 1 0-9.4l-7.9-6.1a24 24 0 0 0 0 21.6l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg><span>Continuar com o Google</span></button>
         <p className="pt-3 text-center">{mode==='Entrar'?'Ainda não faz parte do Acessa Elas?':'Já faz parte do Acessa Elas?'} <button type="button" className={`${inline} min-h-11 px-1`} onClick={()=>restart(mode==='Entrar'?'Cadastrar':'Entrar')}>{mode==='Entrar'?'Cadastre-se':'Entrar'}</button></p>
       </>}
     </form>

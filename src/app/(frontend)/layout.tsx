@@ -20,7 +20,7 @@ const title = makeSiteSettings.title ?? defaultTitle
 const description =
   makeSiteSettings.description ??
   "Rede de trabalho e apoio para mulheres e pessoas com deficiência."
-const favicon = makeSiteSettings.icons?.icon ?? "/favicon.svg?v=2"
+const favicon = "/icon.png?v=4"
 const socialImage = makeSiteSettings.openGraph?.image
 const googleAnalyticsId = sanitizeHtmlAttribute(
   makeSiteSettings.analytics?.googleAnalyticsId,
