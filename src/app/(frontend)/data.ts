@@ -21,7 +21,7 @@ export const questions = [
 ] as const
 
 export type Key = typeof questions[number][0]
-export type Review = { author:string; period:string; scores:Partial<Record<Key,number>>; recommends:boolean; comment:string }
+export type Review = { author:string; period:string; scores:Partial<Record<Key,number>>; recommends:boolean; comment:string; reply?:string }
 
 export type Company = {
   name:string; initials:string; sector:string; city:string; size:string; model:string; seal:Seal; sealNote:string
@@ -46,7 +46,7 @@ export const companies: Company[] = [
     experiences:['“As tarefas chegam por escrito, e posso revisar com calma.”'],
     verified:['Modelo de entrevista com legendas conferido','Canal de adaptações conferido'],
     reviews:[
-      review('2º semestre de 2026',[5,5,0,4,5,5,4],true,'O processo foi claro e pude escolher como conversar.'),
+      { ...review('2º semestre de 2026',[5,5,0,4,5,5,4],true,'O processo foi claro e pude escolher como conversar.'), reply:'Obrigada por contar! Seguimos deixando o processo seletivo cada vez mais flexível.' },
       review('2º semestre de 2026',[4,5,0,4,5,5,3],true,'Pedi instruções por escrito e fui atendida na primeira semana.'),
       review('1º semestre de 2026',[5,4,0,3,4,5,3],true,'Boa acolhida. Uma das ferramentas ainda tem botões sem nome.'),
     ] },
