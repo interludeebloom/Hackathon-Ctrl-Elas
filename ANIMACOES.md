@@ -28,6 +28,7 @@ Referência observada: https://vivecomunidade.com.br (medida em navegador automa
 - Ao rolar, os títulos de seção sobem 24px e aparecem com fade, em 0,6s.
 - Ao rolar, os cards e itens de lista sobem 20px e aparecem com fade, um após o outro (intervalo de 0,08s), em 0,4s.
 - Ao rolar, o cabeçalho ganha uma sombra, em 0,3s.
+- Ao abrir uma página interna, o título entra de baixo para cima e uma faixa rosa se desenha da esquerda para a direita embaixo da barra de título, em 1s.
 - Em "Como funciona", uma linha rosa se desenha conforme a rolagem, ligando os quatro passos de forma suave. Cada número se preenche quando a linha chega nele. Com movimento reduzido ou animações bloqueadas, ela aparece inteira.
 - Ao trocar de página, o título aparece com o mesmo movimento do topo.
 - Ao passar o mouse, os botões sobem 1px em 0,2s.
