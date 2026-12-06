@@ -4,7 +4,7 @@
 
 # Acessa Elas
 
-### *"Seu talento merece espaço. Sua história merece oportunidades."*
+### *"Acessibilidade é o começo. O protagonismo de mulheres com deficiência é o destino."*
 
 **Plataforma digital de inclusão profissional para mulheres e mulheres com deficiência (PcD) que conecta vagas sem solicitação de diagnóstico, transparência real sobre empresas, rede de madrinhas e acompanhamento pós-contratação.**
 
@@ -121,7 +121,7 @@ O selo tem **validade de 12 meses** e garante **direito de contestação e revis
 
 | Tela / Fluxo | O que destacar na demonstração | Arquivo sugerido |
 | :--- | :--- | :--- |
-| **Início + Carrossel** | Hero *"Seu talento merece espaço"*, seção Como Funciona e carrossel automático de publicações | `<!-- ![Home](docs/screenshots/01-home.png) -->` |
+| **Início + Carrossel** | Hero *"Acessibilidade é o começo"*, seção Como Funciona e carrossel automático de publicações | `<!-- ![Home](docs/screenshots/01-home.png) -->` |
 | **Explorar Empresas & Selo** | Filtros por modalidade/adaptações, notas de inclusão e critérios do Selo Good to Work | `<!-- ![Empresas](docs/screenshots/02-empresas.png) -->` |
 | **Meu Perfil + Chat Madrinha** | Banner personalizado, selos de conquista e modal com mockup de celular desfocando o fundo | `<!-- ![Perfil e Chat](docs/screenshots/03-perfil-chat.png) -->` |
 | **Acompanhamento (90 dias)** | Barra de progresso, marcos (`Semana 1`, `Mês 1`, `Mês 3`), check-in sigiloso e rede de apoio | `<!-- ![Acompanhamento](docs/screenshots/04-acompanhamento.png) -->` |
