@@ -24,7 +24,7 @@ export default function Intro({still}:{still:boolean}) {
   },[shown])
 
   if (!shown) return null
-  return <div role="dialog" aria-modal="true" aria-label="Bem-vinda ao Acessa Elas" data-leaving={leaving} className="intro fixed inset-0 z-[60] grid place-items-center bg-[var(--bg)] px-5 data-[leaving=true]:pointer-events-none data-[leaving=true]:opacity-0">
+  return <div role="dialog" aria-modal="true" aria-label="Bem-vinda ao Acessa Elas" data-leaving={leaving} className="intro fixed inset-0 z-[60] grid place-items-center bg-[var(--bg)] bg-[url(/fundo-abertura.jpg)] bg-cover bg-center px-5 data-[leaving=true]:pointer-events-none data-[leaving=true]:opacity-0 [[data-access~=dark]_&]:bg-none">
     <div className="grid justify-items-center gap-5 text-center">
       <img src="/logo-acessa-elas.png" alt="" aria-hidden="true" width={256} height={256} className="intro-logo size-36 rounded-[2rem] shadow-[var(--shadow)] sm:size-44"/>
       <p className="intro-name text-[2.2em] font-bold tracking-tight">Acessa <span className="text-[var(--accent)]">Elas</span></p>
