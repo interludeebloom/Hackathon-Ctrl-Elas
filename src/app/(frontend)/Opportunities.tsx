@@ -7,6 +7,165 @@ import { box, button, field, heading, initials, primary, textButton } from './ui
 const norm = (t:string) => t.normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase()
 const terms = (t:string) => t.split(',').map(x=>x.trim()).filter(x=>x.length>2)
 
+const extraJobs: Job[] = [
+  {
+    title: 'Analista de Automação de Processos e IA Jr.',
+    company: 'Banco Horizonte Digital',
+    area: 'Tecnologia',
+    mode: 'Híbrido',
+    location: 'Brasília, DF',
+    salary: 'R$ 4.800 – R$ 6.200',
+    requirements: 'Noções de APIs, automação de fluxos, Jira, Confluence e trabalho em equipe ágil.',
+    access: 'Leitor de tela compatível, horário flexível, intérprete de Libras sob demanda e canal de texto.',
+    communication: 'Comunicação escrita objetiva no Jira/Confluence, apoio em Libras quando solicitado e alinhamentos assíncronos.',
+    work: 'Atuação na estruturação de automações de processos, apoio a fluxos com agentes de IA e organização de rotinas ágeis no time.',
+    date: '05/12/2026',
+  },
+  {
+    title: 'Designer de Produto Acessível (UX/UI)',
+    company: 'Estúdio Maré',
+    area: 'Design de Produto',
+    mode: 'Remoto',
+    location: 'Remoto (Brasil)',
+    salary: 'R$ 5.500 – R$ 7.500',
+    requirements: 'Figma, contraste WCAG, componentes acessíveis e pesquisa com pessoas usuárias.',
+    access: '100% remoto, tempo estendido para testes práticos e entrevistas agendadas com antecedência.',
+    communication: 'Documentação visual e textual clara, reuniões gravadas com transcrição e suporte por mensagem.',
+    work: 'Desenho de interfaces inclusivas, sistemas de componentes e jornadas acessíveis para mulheres e pessoas PcD.',
+    date: '04/12/2026',
+  },
+  {
+    title: 'Desenvolvedora Front-end React / TypeScript',
+    company: 'Instituto Horizonte',
+    area: 'Tecnologia',
+    mode: 'Remoto',
+    location: 'Remoto (Brasil)',
+    salary: 'R$ 6.000 – R$ 8.500',
+    requirements: 'React, TypeScript, semântica HTML, acessibilidade web e versionamento com Git.',
+    access: 'Ambiente remoto, documentação escrita completa e reuniões com legendagem automática.',
+    communication: 'Code reviews respeitosos por escrito, canais organizados por tema e legendagem em chamadas de vídeo.',
+    work: 'Implementação de telas responsivas e acessíveis em React e TypeScript em colaboração com design e produto.',
+    date: '03/12/2026',
+  },
+  {
+    title: 'Assistente de Dados e BI Inclusivo',
+    company: 'Rede Conecta',
+    area: 'Dados e Analytics',
+    mode: 'Híbrido',
+    location: 'São Paulo, SP',
+    salary: 'R$ 4.500 – R$ 5.900',
+    requirements: 'SQL básico, planilhas ou Power BI, atenção a detalhes e organização de relatórios.',
+    access: 'Escritório com rota acessível, estação ajustável e modelo híbrido com 2 dias presenciais.',
+    communication: 'Roteiros claros de tarefas, feedbacks estruturados e canais de suporte acessíveis.',
+    work: 'Apoio na limpeza, organização e visualização de indicadores de inclusão e operação.',
+    date: '02/12/2026',
+  },
+  {
+    title: 'Product Owner / Scrum Master em Formação',
+    company: 'Banco Horizonte Digital',
+    area: 'Gestão e Produto',
+    mode: 'Híbrido',
+    location: 'Brasília, DF',
+    salary: 'R$ 5.200 – R$ 6.800',
+    requirements: 'Facilitação de cerimônias ágeis, escrita de histórias, Jira e comunicação clara.',
+    access: 'Apoio a neurodivergentes, pautas enviadas antes das reuniões e opção de câmera fechada.',
+    communication: 'Pautas e atas compartilhadas com antecedência, respeito ao tempo de fala e opção de câmera fechada.',
+    work: 'Acompanhamento de backlog, alinhamento entre áreas e melhoria contínua de fluxos de entrega.',
+    date: '01/12/2026',
+  },
+  {
+    title: 'Especialista em QA e Acessibilidade Digital',
+    company: 'Estúdio Maré',
+    area: 'Qualidade e Testes',
+    mode: 'Remoto',
+    location: 'Remoto (Brasil)',
+    salary: 'R$ 5.000 – R$ 6.700',
+    requirements: 'Testes manuais ou automatizados, navegação por teclado, NVDA/VoiceOver e registro de bugs.',
+    access: '100% remoto, horários assíncronos e fluxo de seleção adaptado às necessidades da candidata.',
+    communication: 'Relatórios de teste assíncronos, alinhamentos diretos e flexibilidade de horário para reuniões.',
+    work: 'Validação de fluxos, testes de usabilidade e auditoria de acessibilidade em aplicações web.',
+    date: '30/11/2026',
+  },
+  {
+    title: 'Analista de Suporte Técnico e Integrações',
+    company: 'Rede Conecta',
+    area: 'Tecnologia',
+    mode: 'Presencial',
+    location: 'Belo Horizonte, MG',
+    salary: 'R$ 3.900 – R$ 4.900',
+    requirements: 'Diagnóstico de chamados, leitura de logs ou APIs simples e atendimento empático.',
+    access: 'Acesso sem degraus, banheiro adaptado e acompanhamento próximo nos primeiros 90 dias.',
+    communication: 'Comunicação empática, base de conhecimento estruturada e mentoria próxima na adaptação.',
+    work: 'Resolução de incidentes técnicos, registro claro de soluções e apoio a equipes internas.',
+    date: '29/11/2026',
+  },
+  {
+    title: 'Redatora Técnica e Conteúdo Acessível',
+    company: 'Instituto Horizonte',
+    area: 'Comunicação e Conteúdo',
+    mode: 'Remoto',
+    location: 'Remoto (Brasil)',
+    salary: 'R$ 4.200 – R$ 5.400',
+    requirements: 'Linguagem simples, revisão de textos, organização de guias e empatia com o público.',
+    access: 'Trabalho remoto, prazos flexíveis e feedbacks escritos objetivos.',
+    communication: 'Briefings detalhados por escrito, revisões colaborativas e ritmo de trabalho previsível.',
+    work: 'Criação de documentações claras, guias de uso e materiais educativos acessíveis.',
+    date: '28/11/2026',
+  },
+  {
+    title: 'Analista de Atração e Inclusão de Talentos',
+    company: 'Banco Horizonte Digital',
+    area: 'Recursos Humanos',
+    mode: 'Híbrido',
+    location: 'Brasília, DF',
+    salary: 'R$ 4.600 – R$ 5.800',
+    requirements: 'Entrevistas estruturadas, recrutamento afirmativo e comunicação acolhedora.',
+    access: 'Processos seletivos acessíveis, intérprete de Libras e horários adaptáveis.',
+    communication: 'Escuta ativa, orientações transparentes em cada etapa e suporte acessível para candidaturas.',
+    work: 'Condução de processos seletivos inclusivos e acompanhamento de onboarding de mulheres e PcD.',
+    date: '27/11/2026',
+  },
+  {
+    title: 'Desenvolvedora Back-end Python e APIs',
+    company: 'Rede Conecta',
+    area: 'Tecnologia',
+    mode: 'Remoto',
+    location: 'Remoto (Brasil)',
+    salary: 'R$ 6.400 – R$ 8.900',
+    requirements: 'Python, criação de APIs REST, bancos relacionais e testes unitários.',
+    access: '100% remoto, equipamentos ergonômicos enviados pela empresa e comunicação assíncrona.',
+    communication: 'Especificações técnicas documentadas, priorização assíncrona e alinhamentos pontuais.',
+    work: 'Desenvolvimento e manutenção de serviços e integrações internas com foco em estabilidade.',
+    date: '26/11/2026',
+  },
+  {
+    title: 'Analista de Operações e Experiência da Pessoa Usuária',
+    company: 'Estúdio Maré',
+    area: 'Operações e Atendimento',
+    mode: 'Presencial',
+    location: 'Curitiba, PR',
+    salary: 'R$ 3.700 – R$ 4.600',
+    requirements: 'Organização de rotinas, atendimento multicanal e registro em ferramentas digitais.',
+    access: 'Piso tátil, elevador acessível, sinalização visual e pausa sensorial disponível.',
+    communication: 'Canais de atendimento claros, guias de resposta rápida e apoio constante da liderança.',
+    work: 'Apoio operacional às demandas de clientes e melhoria contínua do atendimento.',
+    date: '25/11/2026',
+  },
+  {
+    title: 'Pesquisadora de Experiência e Acessibilidade (UX Research)',
+    company: 'Instituto Horizonte',
+    area: 'Design de Produto',
+    mode: 'Remoto',
+    location: 'Remoto (Brasil)',
+    salary: 'R$ 5.800 – R$ 7.600',
+    requirements: 'Condução de entrevistas com pessoas usuárias, síntese de achados e testes de acessibilidade.',
+    access: 'Trabalho remoto, transcrição automática em entrevistas e cronograma flexível.',
+    communication: 'Roteiros acessíveis para participantes, transcrição automática e sínteses compartilhadas com o time.',
+    work: 'Planejamento e execução de pesquisas com mulheres e pessoas com deficiência para orientar melhorias de produto.',
+    date: '24/11/2026',
+  },
+]
+
 // Regras simples e transparentes. Só somam motivos: nenhuma informação exclui uma candidata ou uma vaga.
 export function reasons(j:Job, p:Profile) {
   const text = norm(`${j.title} ${j.requirements} ${j.work} ${j.area}`)
@@ -24,6 +183,24 @@ export function reasons(j:Job, p:Profile) {
 }
 
 const jobKey = (j:Job) => `${j.company}::${j.title}::${j.date}`
+
+function RoseBellIcon({active}:{active:boolean}) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      className="size-5 shrink-0"
+      fill={active ? 'currentColor' : 'none'}
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+      <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+    </svg>
+  )
+}
 
 export function JobCard({job:j,open,apply}:{job:Job;open:()=>void;apply:()=>void}) {
   const seal = companies.find(c=>c.name===j.company)?.seal
@@ -52,13 +229,23 @@ export function JobCard({job:j,open,apply}:{job:Job;open:()=>void;apply:()=>void
 }
 
 export default function Opportunities({active,jobs,profile,open,apply,editProfile,publish}:{active:boolean;jobs:Job[];profile:Profile;open:(j:Job)=>void;apply:(j:Job)=>void;editProfile:()=>void;publish:()=>void}) {
+  const allJobs: Job[] = (() => {
+    const base = Array.isArray(jobs) ? jobs : []
+    const seen = new Set(base.map(jobKey))
+    const merged = [...base]
+    for (const item of extraJobs) {
+      if (!seen.has(jobKey(item))) {
+        seen.add(jobKey(item))
+        merged.push(item)
+      }
+    }
+    return merged
+  })()
+
   const [view,setView] = useState<'all'|'recommended'|'saved'|'applied'>('all')
   const [query,setQuery] = useState('')
-  const [locationQuery,setLocationQuery] = useState('')
   const [mode,setMode] = useState('')
   const [area,setArea] = useState('')
-  const [onlySealed,setOnlySealed] = useState(false)
-  const [sortBy,setSortBy] = useState<'relevance'|'recent'>('relevance')
   const [selectedKey,setSelectedKey] = useState('')
   const [savedKeys,setSavedKeys] = useState<string[]>([])
   const [appliedKeys,setAppliedKeys] = useState<string[]>([])
@@ -90,25 +277,13 @@ export default function Opportunities({active,jobs,profile,open,apply,editProfil
     notify(`Vaga "${j.title}" ocultada desta lista.`)
   }
 
-  const copyJobLink = async (j:Job) => {
-    const summary = `${j.title} — ${j.company} (${j.location} · ${j.mode}) | Acessa Elas`
-    try {
-      await navigator.clipboard.writeText(summary)
-      notify('Resumo da vaga copiado para compartilhar.')
-    } catch {
-      notify('Não foi possível copiar automaticamente.')
-    }
-  }
-
   const clearFilters = () => {
     setQuery('')
-    setLocationQuery('')
     setMode('')
     setArea('')
-    setOnlySealed(false)
   }
 
-  const visibleJobs = jobs.filter(j => !hiddenKeys.includes(jobKey(j)))
+  const visibleJobs = allJobs.filter(j => !hiddenKeys.includes(jobKey(j)))
   const recommendedList = visibleJobs
     .map(j => ({job:j, why:reasons(j,profile)}))
     .filter(r => r.why.length > 0)
@@ -120,23 +295,13 @@ export default function Opportunities({active,jobs,profile,open,apply,editProfil
     view === 'applied' ? visibleJobs.filter(j => appliedKeys.includes(jobKey(j))) :
     visibleJobs
 
-  const filtered = pool
-    .filter(j => {
-      const q = norm(query.trim())
-      const loc = norm(locationQuery.trim())
-      const matchQuery = !q || norm(`${j.title} ${j.company} ${j.requirements} ${j.access} ${j.area}`).includes(q)
-      const matchLoc = !loc || norm(`${j.location} ${j.mode}`).includes(loc)
-      const matchMode = !mode || j.mode === mode
-      const matchArea = !area || j.area === area
-      const matchSeal = !onlySealed || companies.find(c=>c.name===j.company)?.seal === 'Selo concedido'
-      return matchQuery && matchLoc && matchMode && matchArea && matchSeal
-    })
-    .sort((a,b) => {
-      if (sortBy === 'relevance') return reasons(b,profile).length - reasons(a,profile).length
-      return 0
-    })
+  const shown = pool.filter(j =>
+    norm(`${j.title} ${j.company} ${j.requirements} ${j.access} ${j.location} ${j.area}`).includes(norm(query.trim())) &&
+    (!mode || j.mode === mode) &&
+    (!area || j.area === area)
+  )
 
-  const currentJob = filtered.find(j => jobKey(j) === selectedKey) ?? filtered[0]
+  const currentJob = shown.find(j => jobKey(j) === selectedKey) ?? shown[0]
   const currentKey = currentJob ? jobKey(currentJob) : ''
   const currentReasons = currentJob ? reasons(currentJob,profile) : []
   const currentCompany = currentJob ? companies.find(c => c.name === currentJob.company) : undefined
@@ -144,16 +309,24 @@ export default function Opportunities({active,jobs,profile,open,apply,editProfil
   const isApplied = currentJob ? appliedKeys.includes(currentKey) : false
   const profileSkills = terms(profile.skills)
 
+  const companySummary = currentCompany
+    ? ('about' in currentCompany && typeof currentCompany.about === 'string'
+        ? currentCompany.about
+        : 'description' in currentCompany && typeof currentCompany.description === 'string'
+          ? currentCompany.description
+          : '')
+    : ''
+
   return (
     <div hidden={!active}>
       <div className="grid gap-6">
-        {/* Topo estilo LinkedIn: abas de gestão + busca dupla (cargo e local) + pílulas rápidas */}
-        <section aria-label="Painel de busca e navegação de vagas" className={`${box} grid gap-4`}>
+        {/* Filtros no padrão original + abas de acompanhamento + alerta com ícone rosa */}
+        <section aria-label="Filtros de oportunidades" className={`${box} grid gap-4`}>
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--soft)] pb-3">
-            <nav aria-label="Categorias de vagas" className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-2">
               {([
                 ['all', `Todas (${visibleJobs.length})`],
-                ['recommended', `✦ Para você (${recommendedList.length})`],
+                ['recommended', `Recomendadas (${recommendedList.length})`],
                 ['saved', `Salvas (${savedKeys.length})`],
                 ['applied', `Candidaturas (${appliedKeys.length})`],
               ] as const).map(([id,label]) => (
@@ -165,137 +338,87 @@ export default function Opportunities({active,jobs,profile,open,apply,editProfil
                   className={`min-h-11 rounded-full px-4 font-bold transition ${
                     view === id
                       ? 'bg-[var(--accent)] text-[var(--on)]'
-                      : 'bg-[var(--blue-soft)] text-[var(--accent)] hover:brightness-95'
+                      : 'bg-[var(--blue-soft)] text-[var(--accent)]'
                   }`}
                 >
                   {label}
                 </button>
               ))}
-            </nav>
+            </div>
 
-            <div className="flex flex-wrap items-center gap-2">
-              <button type="button" className={textButton} onClick={editProfile}>Preferências do perfil</button>
-              <button type="button" className={button} onClick={publish}>Publicar vaga</button>
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                aria-pressed={alertEnabled}
+                onClick={() => {
+                  const next = !alertEnabled
+                  setAlertEnabled(next)
+                  notify(next ? 'Alerta de novas vagas ativado.' : 'Alerta de vagas desativado.')
+                }}
+                className={`inline-flex min-h-11 items-center gap-2 rounded-full border-2 px-4 font-bold transition ${
+                  alertEnabled
+                    ? 'border-[var(--rose)] bg-[var(--rose)] text-white'
+                    : 'border-[var(--rose)] bg-[var(--rose-soft)] text-[var(--rose)]'
+                }`}
+              >
+                <RoseBellIcon active={alertEnabled} />
+                <span>{alertEnabled ? 'Alerta ativo' : 'Criar alerta de vaga'}</span>
+              </button>
+              <button type="button" className={textButton} onClick={editProfile}>Ajustar preferências</button>
             </div>
           </div>
 
-          {/* Barra dupla de pesquisa estilo LinkedIn */}
-          <div className="grid gap-3 md:grid-cols-[1.4fr_1fr_auto]">
-            <label className="grid gap-1 text-[.9em] font-bold">
-              Cargo, habilidade ou empresa
+          <div className="grid gap-3 sm:grid-cols-3">
+            <label className="grid gap-1 font-bold">
+              Buscar
               <input
                 type="search"
-                placeholder="Ex.: Designer, React, Acessibilidade, Libras..."
                 className={field}
                 value={query}
                 onChange={e => setQuery(e.target.value)}
               />
             </label>
-            <label className="grid gap-1 text-[.9em] font-bold">
-              Cidade, estado ou modalidade
-              <input
-                type="search"
-                placeholder="Ex.: Brasília, São Paulo, Remoto..."
-                className={field}
-                value={locationQuery}
-                onChange={e => setLocationQuery(e.target.value)}
-              />
+            <label className="grid gap-1 font-bold">
+              Modalidade
+              <select className={field} value={mode} onChange={e => setMode(e.target.value)}>
+                <option value="">Todas</option>
+                <option>Presencial</option>
+                <option>Híbrido</option>
+                <option>Remoto</option>
+              </select>
             </label>
-            <label className="grid gap-1 text-[.9em] font-bold">
+            <label className="grid gap-1 font-bold">
               Área
               <select className={field} value={area} onChange={e => setArea(e.target.value)}>
-                <option value="">Todas as áreas</option>
-                {[...new Set(jobs.map(j => j.area))].map(a => <option key={a}>{a}</option>)}
+                <option value="">Todas</option>
+                {[...new Set(allJobs.map(j => j.area))].map(a => <option key={a}>{a}</option>)}
               </select>
             </label>
           </div>
 
-          {/* Pílulas de filtro rápido + alerta de vagas */}
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              aria-pressed={onlySealed}
-              onClick={() => setOnlySealed(v => !v)}
-              className={`min-h-10 rounded-full border-2 px-4 text-[.9em] font-bold transition ${
-                onlySealed
-                  ? 'border-[#87445f] bg-[#87445f] text-white'
-                  : 'border-[var(--soft)] bg-[var(--surface)] text-[var(--text)] hover:border-[#87445f]'
-              }`}
-            >
-              {onlySealed ? '✓ ' : ''}Selo Good to Work
-            </button>
-
-            {(['Remoto','Híbrido','Presencial'] as const).map(m => (
-              <button
-                key={m}
-                type="button"
-                aria-pressed={mode === m}
-                onClick={() => setMode(mode === m ? '' : m)}
-                className={`min-h-10 rounded-full border-2 px-4 text-[.9em] font-bold transition ${
-                  mode === m
-                    ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--on)]'
-                    : 'border-[var(--soft)] bg-[var(--surface)] text-[var(--text)] hover:border-[var(--accent)]'
-                }`}
-              >
-                {m}
-              </button>
-            ))}
-
-            <button
-              type="button"
-              aria-pressed={alertEnabled}
-              onClick={() => {
-                const next = !alertEnabled
-                setAlertEnabled(next)
-                notify(next ? 'Alerta de novas vagas ativado para esta busca!' : 'Alerta de vagas desativado.')
-              }}
-              className={`min-h-10 rounded-full border-2 px-4 text-[.9em] font-bold transition ${
-                alertEnabled
-                  ? 'border-[var(--accent)] bg-[var(--blue-soft)] text-[var(--accent)]'
-                  : 'border-[var(--soft)] bg-[var(--surface)] text-[var(--muted)] hover:border-[var(--accent)]'
-              }`}
-            >
-              {alertEnabled ? '🔔 Alerta ativo' : '🔕 Criar alerta de vaga'}
-            </button>
-
-            {(query || locationQuery || mode || area || onlySealed) && (
-              <button type="button" className={`${textButton} ml-auto`} onClick={clearFilters}>
-                Limpar filtros
-              </button>
-            )}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p role="status" className="text-[.92em] text-[var(--muted)]">
+              {shown.length} {shown.length===1?'oportunidade':'oportunidades'} (dados de demonstração).
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" className={button} onClick={clearFilters}>Limpar filtros</button>
+              <button type="button" className={button} onClick={publish}>Publicar uma vaga</button>
+            </div>
           </div>
 
           {toast && (
-            <p role="status" className="rounded-xl bg-[var(--blue-soft)] px-4 py-2 text-[.92em] font-bold text-[var(--accent)]">
+            <p role="status" className="rounded-xl bg-[var(--rose-soft)] px-4 py-2 text-[.92em] font-bold text-[var(--rose)]">
               {toast}
             </p>
           )}
         </section>
 
-        {/* Layout mestre-detalhe estilo LinkedIn (Lista à esquerda + Painel detalhado à direita) */}
-        {filtered.length > 0 && currentJob ? (
+        {/* Layout mestre-detalhe estilo LinkedIn */}
+        {shown.length > 0 && currentJob ? (
           <div className="grid items-start gap-5 lg:grid-cols-[minmax(330px,430px)_minmax(0,1fr)]">
-            {/* Coluna esquerda: lista de vagas */}
-            <section aria-label="Lista de vagas" className="overflow-hidden rounded-2xl border border-[var(--soft)] bg-[var(--surface)]">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--soft)] bg-[var(--tint)] px-4 py-3">
-                <p role="status" className="text-[.9em] font-bold">
-                  {filtered.length} {filtered.length === 1 ? 'resultado' : 'resultados'}
-                </p>
-                <label className="flex items-center gap-1.5 text-[.85em] font-bold">
-                  <span>Ordenar:</span>
-                  <select
-                    className="rounded-lg border border-[var(--soft)] bg-[var(--surface)] px-2 py-1 font-bold"
-                    value={sortBy}
-                    onChange={e => setSortBy(e.target.value as 'relevance'|'recent')}
-                  >
-                    <option value="relevance">Mais compatíveis</option>
-                    <option value="recent">Mais recentes</option>
-                  </select>
-                </label>
-              </div>
-
-              <ul className="max-h-[820px] divide-y divide-[var(--soft)] overflow-y-auto">
-                {filtered.map(j => {
+            <section aria-label="Lista de oportunidades" className="overflow-hidden rounded-2xl border border-[var(--soft)] bg-[var(--surface)]">
+              <ul className="max-h-[780px] divide-y divide-[var(--soft)] overflow-y-auto">
+                {shown.map(j => {
                   const k = jobKey(j)
                   const selected = currentKey === k
                   const seal = companies.find(c => c.name === j.company)?.seal
@@ -309,50 +432,45 @@ export default function Opportunities({active,jobs,profile,open,apply,editProfil
                         type="button"
                         aria-current={selected ? 'true' : undefined}
                         onClick={() => setSelectedKey(k)}
-                        className={`flex w-full items-start gap-3.5 p-4 pr-12 text-left transition ${
+                        className={`flex w-full items-start gap-3.5 p-4 pr-11 text-left transition ${
                           selected
-                            ? 'border-l-4 border-l-[var(--accent)] bg-[var(--blue-soft)]/55'
-                            : 'hover:bg-[var(--tint)]/60'
+                            ? 'border-l-4 border-l-[var(--accent)] bg-[var(--blue-soft)]'
+                            : 'hover:bg-[var(--tint)]'
                         }`}
                       >
                         <span aria-hidden="true" className="grid size-12 shrink-0 place-items-center rounded-xl bg-[var(--blue-soft)] text-[1.05em] font-bold text-[var(--accent)]">
                           {initials(j.company)}
                         </span>
                         <div className="grid min-w-0 flex-1 gap-1">
-                          <span className="font-bold leading-snug text-[var(--accent)] underline-offset-2 hover:underline">
-                            {j.title}
-                          </span>
+                          <span className="font-bold leading-snug text-[var(--accent)]">{j.title}</span>
                           <span className="text-[.95em] font-medium">{j.company}</span>
                           <span className="text-[.88em] text-[var(--muted)]">{j.location} ({j.mode})</span>
-
                           <div className="mt-1 flex flex-wrap gap-1.5">
                             {itemApplied && (
                               <span className="rounded-md bg-[var(--care-soft)] px-2 py-0.5 text-[.78em] font-bold text-[var(--care)]">
-                                ✓ Candidatura enviada
+                                Candidatura enviada
                               </span>
                             )}
                             {itemSaved && !itemApplied && (
-                              <span className="rounded-md bg-[var(--tint)] px-2 py-0.5 text-[.78em] font-bold text-[var(--muted)]">
+                              <span className="rounded-md bg-[var(--tint)] px-2 py-0.5 text-[.78em] font-bold text-[var(--accent)]">
                                 Salva
                               </span>
                             )}
                             {seal === 'Selo concedido' && (
                               <span className="rounded-md bg-[var(--rose-soft)] px-2 py-0.5 text-[.78em] font-bold text-[var(--rose)]">
-                                ★ Good to Work
+                                Good to Work
                               </span>
                             )}
                             {matchCount > 0 && (
                               <span className="rounded-md bg-[var(--blue-soft)] px-2 py-0.5 text-[.78em] font-bold text-[var(--accent)]">
-                                ✦ {matchCount} {matchCount === 1 ? 'afinidade' : 'afinidades'}
+                                {matchCount} {matchCount === 1 ? 'afinidade' : 'afinidades'}
                               </span>
                             )}
                           </div>
-
                           <span className="mt-0.5 text-[.8em] text-[var(--muted)]">Publicada em {j.date}</span>
                         </div>
                       </button>
 
-                      {/* Botão rápido para dispensar vaga estilo LinkedIn */}
                       <button
                         type="button"
                         aria-label={`Ocultar vaga ${j.title}`}
@@ -368,9 +486,7 @@ export default function Opportunities({active,jobs,profile,open,apply,editProfil
               </ul>
             </section>
 
-            {/* Coluna direita: detalhes completos da vaga selecionada */}
             <article aria-label={`Detalhes da vaga ${currentJob.title}`} className={`${box} grid gap-5 lg:sticky lg:top-24`}>
-              {/* Cabeçalho da vaga */}
               <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--soft)] pb-5">
                 <div className="flex items-start gap-4">
                   <span aria-hidden="true" className="grid size-16 shrink-0 place-items-center rounded-2xl bg-[var(--blue-soft)] text-[1.35em] font-bold text-[var(--accent)]">
@@ -387,47 +503,28 @@ export default function Opportunities({active,jobs,profile,open,apply,editProfil
                 {currentCompany?.seal === 'Selo concedido' && <SealMark seal={currentCompany.seal}/>}
               </div>
 
-              {/* Resumo rápido */}
               <div className="flex flex-wrap gap-2 text-[.9em] font-bold">
                 <span className="rounded-full bg-[var(--blue-soft)] px-3.5 py-1.5 text-[var(--accent)]">{currentJob.area}</span>
                 <span className="rounded-full bg-[var(--blue-soft)] px-3.5 py-1.5 text-[var(--accent)]">{currentJob.mode}</span>
                 <span className="rounded-full bg-[var(--tint)] px-3.5 py-1.5">{currentJob.salary || 'Faixa salarial não informada'}</span>
               </div>
 
-              {/* Barra de ações estilo LinkedIn */}
               <div className="flex flex-wrap items-center gap-3">
-                <button
-                  type="button"
-                  className={primary}
-                  onClick={() => handleApply(currentJob)}
-                >
-                  {isApplied ? '✓ Candidatura enviada (ver status)' : 'Candidatar-se'}
+                <button type="button" className={primary} onClick={() => handleApply(currentJob)}>
+                  {isApplied ? 'Candidatura enviada' : 'Candidatar-se'}
                 </button>
-                <button
-                  type="button"
-                  aria-pressed={isSaved}
-                  onClick={() => toggleSave(currentJob)}
-                  className={button}
-                >
-                  {isSaved ? '✓ Salva' : 'Salvar'}
-                </button>
-                <button type="button" className={button} onClick={() => copyJobLink(currentJob)}>
-                  Compartilhar
+                <button type="button" aria-pressed={isSaved} onClick={() => toggleSave(currentJob)} className={button}>
+                  {isSaved ? 'Salva' : 'Salvar vaga'}
                 </button>
                 <button type="button" className={textButton} onClick={() => open(currentJob)}>
-                  Expandir ficha
+                  Ver oportunidade
                 </button>
               </div>
 
-              {/* Bloco "Como seu perfil se encaixa" estilo LinkedIn Premium/Skills */}
               <section aria-label="Compatibilidade com seu perfil" className="grid gap-3 rounded-2xl border border-[var(--soft)] bg-[var(--tint)] p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="font-bold text-[var(--accent)]">
-                    ✦ Como seu perfil se encaixa nesta vaga
-                  </h3>
-                  <button type="button" className={textButton} onClick={editProfile}>
-                    Atualizar competências
-                  </button>
+                  <h3 className="font-bold text-[var(--accent)]">Por que esta vaga combina com seu perfil</h3>
+                  <button type="button" className={textButton} onClick={editProfile}>Ajustar preferências</button>
                 </div>
 
                 {currentReasons.length > 0 ? (
@@ -436,7 +533,7 @@ export default function Opportunities({active,jobs,profile,open,apply,editProfil
                   </ul>
                 ) : (
                   <p className="text-[.95em] text-[var(--muted)]">
-                    Adicione mais habilidades ou experiências no seu perfil para ver pontos em comum aqui — você pode se candidatar normalmente mesmo sem correspondências.
+                    Complete mais informações no seu perfil para ver pontos em comum aqui. A candidatura continua disponível normalmente.
                   </p>
                 )}
 
@@ -453,7 +550,7 @@ export default function Opportunities({active,jobs,profile,open,apply,editProfil
                               : 'border border-[var(--soft)] bg-[var(--surface)] text-[var(--muted)]'
                           }`}
                         >
-                          {matches ? '✓ ' : ''}{skill}
+                          {skill}
                         </span>
                       )
                     })}
@@ -461,54 +558,46 @@ export default function Opportunities({active,jobs,profile,open,apply,editProfil
                 )}
               </section>
 
-              {/* Acessibilidade oferecida */}
               <section aria-label="Acessibilidade da vaga" className="grid gap-1.5 rounded-2xl bg-[var(--rose-soft)] p-4">
-                <h3 className="font-bold text-[var(--rose)]">Acessibilidade e adaptações oferecidas</h3>
+                <h3 className="font-bold text-[var(--rose)]">Acessibilidade e adaptações</h3>
                 <p>{currentJob.access}</p>
               </section>
 
-              {/* Descrição completa */}
               <section className="grid gap-2">
                 <h3 className="text-[1.15em] font-bold">Sobre a vaga</h3>
                 <p className="whitespace-pre-line leading-relaxed">
-                  {currentJob.work || `Atuação na área de ${currentJob.area} em ambiente comprometido com inclusão e acessibilidade.`}
+                  {currentJob.work || `Atuação na área de ${currentJob.area} com foco em inclusão e acessibilidade.`}
                 </p>
               </section>
 
-              {/* Requisitos */}
               <section className="grid gap-2">
-                <h3 className="text-[1.15em] font-bold">Requisitos e qualificações</h3>
+                <h3 className="text-[1.15em] font-bold">Requisitos</h3>
                 <p className="whitespace-pre-line leading-relaxed">{currentJob.requirements}</p>
               </section>
 
-              {/* Card da empresa no final (estilo "Sobre a empresa" do LinkedIn) */}
+              <section className="grid gap-2">
+                <h3 className="text-[1.15em] font-bold">Comunicação e rotina</h3>
+                <p className="whitespace-pre-line leading-relaxed">{currentJob.communication}</p>
+              </section>
+
               {currentCompany && (
                 <section className="grid gap-2 rounded-2xl border border-[var(--soft)] p-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-3">
-                      <span aria-hidden="true" className="grid size-11 place-items-center rounded-xl bg-[var(--blue-soft)] font-bold text-[var(--accent)]">
-                        {initials(currentCompany.name)}
-                      </span>
-                      <div>
-                        <h3 className="font-bold">Sobre a empresa: {currentCompany.name}</h3>
-                        <p className="text-[.88em] text-[var(--muted)]">{currentCompany.sector} · {currentCompany.city}</p>
-                      </div>
-                    </div>
+                    <h3 className="font-bold">Sobre a empresa: {currentCompany.name}</h3>
+                    <span className="text-[.88em] text-[var(--muted)]">{currentCompany.sector}</span>
                   </div>
-                  <p className="text-[.95em] leading-relaxed text-[var(--muted)]">{currentCompany.summary}</p>
+                  {companySummary && (
+                    <p className="text-[.95em] leading-relaxed text-[var(--muted)]">{companySummary}</p>
+                  )}
                 </section>
               )}
             </article>
           </div>
         ) : (
           <div className={`${box} grid justify-items-center gap-3 py-12 text-center`}>
-            <p className="text-[1.2em] font-bold">Nenhuma vaga encontrada nesta visualização.</p>
+            <p className="text-[1.2em] font-bold">Nenhuma oportunidade encontrada.</p>
             <p className="max-w-md text-[var(--muted)]">
-              {view === 'saved'
-                ? 'Você ainda não salvou nenhuma oportunidade. Clique em “Salvar” em uma vaga para guardá-la aqui.'
-                : view === 'applied'
-                ? 'Você ainda não enviou candidaturas nesta sessão.'
-                : 'Tente remover algum filtro ou restaurar vagas ocultadas para ver mais oportunidades.'}
+              Ajuste os filtros ou clique em limpar para ver as vagas disponíveis.
             </p>
             <div className="flex flex-wrap gap-2">
               {hiddenKeys.length > 0 && (
@@ -517,16 +606,17 @@ export default function Opportunities({active,jobs,profile,open,apply,editProfil
                 </button>
               )}
               <button type="button" className={primary} onClick={() => { clearFilters(); setView('all') }}>
-                Ver todas as vagas
+                Limpar filtros
               </button>
             </div>
           </div>
         )}
 
-        {/* Transparência da IA */}
-        <section aria-labelledby="ia" className="grid gap-2 rounded-2xl bg-[var(--blue-soft)] p-5 text-[.95em]">
-          <h2 id="ia" className="font-bold text-[var(--accent)]">Como funcionam as recomendações?</h2>
-          <p>Utilizamos inteligência artificial para ajudar você a encontrar oportunidades relacionadas ao seu perfil, considerando habilidades, experiências, preferências e recursos de acessibilidade autorizados. Sua deficiência nunca é usada para excluir você. Nesta prévia, as sugestões usam regras transparentes exibidas diretamente em cada vaga.</p>
+        <section aria-labelledby="ia" className="grid max-w-3xl gap-3 rounded-2xl bg-[var(--blue-soft)] p-6">
+          <h2 id="ia" className={heading}>Como funcionam as recomendações?</h2>
+          <p>Utilizamos inteligência artificial para ajudar você a encontrar oportunidades relacionadas ao seu perfil. As recomendações consideram suas habilidades, experiências e preferências. Informações de acessibilidade só poderão ser utilizadas com sua autorização. Você pode alterar suas escolhas a qualquer momento.</p>
+          <p>A inteligência artificial auxilia na descoberta, mas não decide contratações nem quem merece uma oportunidade. Sua deficiência nunca é usada para excluir você, e as recomendações funcionam sem essa informação.</p>
+          <p className="font-bold">Nesta prévia, a IA ainda não está integrada: as sugestões usam regras simples, mostradas em “Por que esta vaga?”.</p>
         </section>
       </div>
     </div>
